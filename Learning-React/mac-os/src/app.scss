@@ -19,4 +19,6 @@ main {
   background-image: url(/bg-wallpaper.jpg);
   background-size: cover;
   background-position: center;
+  overflow: hidden;
+  position: relative;
 }

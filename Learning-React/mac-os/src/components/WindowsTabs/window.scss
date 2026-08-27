@@ -54,3 +54,10 @@
     height: 100%;
   }
 }
+*::-webkit-scrollbar {
+  width: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #313131;
+  border-radius: 1rem;
+}

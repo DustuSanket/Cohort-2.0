@@ -5,7 +5,7 @@ const MacWindow = ({ children }) => {
   return (
     <Rnd
       default={{
-        width: "40vw",
+        width: "50vw",
         height: "40vh",
         x: 300,
         y: 200,

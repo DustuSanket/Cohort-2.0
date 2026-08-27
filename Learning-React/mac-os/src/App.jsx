@@ -1,10 +1,10 @@
-import { useState } from "react";
-import React from "react";
 import "./app.scss";
 import Dock from "./components/Dock";
 import Navbar from "./components/Navbar";
-import MacWindow from "./components/WindowsTabs/MacWindow";
+
 import Github from "./components/WindowsTabs/Github";
+import Note from "./components/WindowsTabs/Note";
+import Resume from "./components/WindowsTabs/Resume";
 
 const App = () => {
   return (
@@ -12,6 +12,8 @@ const App = () => {
       <Navbar />
       <Dock />
       <Github />
+      <Note />
+      <Resume />
     </main>
   );
 };
