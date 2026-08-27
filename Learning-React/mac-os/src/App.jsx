@@ -3,6 +3,7 @@ import Dock from "./components/Dock";
 import Navbar from "./components/Navbar";
 
 import Github from "./components/WindowsTabs/Github";
+import Music from "./components/WindowsTabs/Music";
 import Note from "./components/WindowsTabs/Note";
 import Resume from "./components/WindowsTabs/Resume";
 
@@ -14,6 +15,7 @@ const App = () => {
       <Github />
       <Note />
       <Resume />
+      <Music />
     </main>
   );
 };
