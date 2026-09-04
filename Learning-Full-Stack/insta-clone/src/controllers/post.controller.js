@@ -1,7 +1,6 @@
 const multer = require("multer");
 const ImageKit = require("@imagekit/nodejs");
 const { toFile } = require("@imagekit/nodejs");
-const jwt = require("jsonwebtoken");
 const postModel = require("../models/post.model");
 
 const upload = multer({ storage: multer.memoryStorage() });

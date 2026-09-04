@@ -5,7 +5,7 @@ const {
   getPosts,
   getPostDetails,
 } = require("../controllers/post.controller");
-const identifyUser = require("../middlewears/auth.middlewear");
+const identifyUser = require("../middlewares/auth.middleware");
 
 const upload = multer({ storage: multer.memoryStorage() });
 
