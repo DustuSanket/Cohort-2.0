@@ -1,6 +1,6 @@
 require("dotenv").config();
 const app = require("./src/app");
-const connectToDatabase = require("./config/database");
+const connectToDatabase = require("./src/config/database");
 
 connectToDatabase();
 

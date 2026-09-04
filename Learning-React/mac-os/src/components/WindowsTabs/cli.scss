@@ -1,0 +1,18 @@
+.cli-window {
+  height: 100%;
+  overflow: auto;
+  padding-bottom: 5rem;
+  background: #212121;
+  color: #d7f9ff;
+  font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+
+  div[name="react-console-emulator"] {
+    height: 100%;
+    background-color: transparent !important;
+  }
+
+  .react-console-emulator,
+  .react-console-emulator * {
+    font-family: inherit;
+  }
+}

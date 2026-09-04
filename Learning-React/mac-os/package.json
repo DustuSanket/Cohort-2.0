@@ -12,6 +12,7 @@
   "dependencies": {
     "lucide-react": "^1.34.0",
     "react": "^19.2.6",
+    "react-console-emulator": "^5.0.2",
     "react-dom": "^19.2.6",
     "react-markdown": "^10.1.0",
     "react-player": "^3.4.0",

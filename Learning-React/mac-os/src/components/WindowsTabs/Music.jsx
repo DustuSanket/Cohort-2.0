@@ -1,10 +1,13 @@
-import React from "react";
 import MacWindow from "./MacWindow";
 import "./music.scss";
 
-const Music = () => {
+const Music = ({ windowName, setWindowState }) => {
   return (
-    <MacWindow width="17vw">
+    <MacWindow
+      windowName={windowName}
+      setWindowState={setWindowState}
+      width="17vw"
+    >
       <div className="music-window">
         <iframe
           data-testid="embed-iframe"
