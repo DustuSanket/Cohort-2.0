@@ -10,24 +10,7 @@ const imageKit = new ImageKit({
 });
 
 const createPost = async (req, res) => {
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(403).json({
-      message: "Unauthorized Access",
-    });
-  }
-
-  let decoded;
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({
-      message: "Invalid Token",
-    });
-  }
-
-  const userId = decoded.id;
+  const userId = req.user.id;
 
   const file = await imageKit.files.upload({
     file: await toFile(Buffer.from(req.file.buffer), "file"),
@@ -49,24 +32,7 @@ const createPost = async (req, res) => {
 };
 
 const getPosts = async (req, res) => {
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(403).json({
-      message: "Unauthorized access",
-    });
-  }
-
-  let decoded;
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({
-      message: "Invalid Token",
-    });
-  }
-
-  const userId = decoded.id;
+  const userId = req.user.id;
   const posts = await postModel.find({ user: userId });
 
   if (!posts) {
@@ -82,24 +48,7 @@ const getPosts = async (req, res) => {
 };
 
 const getPostDetails = async (req, res) => {
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(403).json({
-      message: "Unauthorized Access",
-    });
-  }
-
-  let decoded;
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({
-      message: "Invalid Token",
-    });
-  }
-
-  const userId = decoded.id;
+  const userId = req.user.id;
   const postId = req.params.postId;
 
   const post = await postModel.findById(postId);

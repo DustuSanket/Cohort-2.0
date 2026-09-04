@@ -5,14 +5,16 @@ const {
   getPosts,
   getPostDetails,
 } = require("../controllers/post.controller");
+const identifyUser = require("../middlewears/auth.middlewear");
+
 const upload = multer({ storage: multer.memoryStorage() });
 
 const postRouter = express.Router();
 
-postRouter.post("/", upload.single("file"), createPost);
+postRouter.post("/", upload.single("file"), identifyUser, createPost);
 
-postRouter.get("/", getPosts);
+postRouter.get("/", identifyUser, getPosts);
 
-postRouter.get("/details/:postId", getPostDetails);
+postRouter.get("/details/:postId", identifyUser, getPostDetails);
 
 module.exports = postRouter;
