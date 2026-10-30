@@ -16,6 +16,7 @@ const userSchema = mongoose.Schema({
   password: {
     type: String,
     required: [true, "Enter a password"],
+    select: false,
   },
 
   bio: String,

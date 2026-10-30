@@ -1,0 +1,35 @@
+@mixin flex_column($gap: 0rem) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+main {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .form-container {
+    height: fit-content;
+    min-width: 400px;
+    @include flex_column(1.5rem);
+    form {
+      @include flex_column(1rem);
+      input {
+        outline: none;
+        border: none;
+        padding-inline: 1.5rem;
+        padding-block: 1rem;
+        border-radius: 1rem;
+      }
+    }
+
+    .toggleAuthForm {
+      color: #af0d30;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  }
+}

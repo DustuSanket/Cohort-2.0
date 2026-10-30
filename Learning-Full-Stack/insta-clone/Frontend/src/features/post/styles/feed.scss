@@ -1,0 +1,84 @@
+.feed-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .feed {
+    max-width: 500px;
+    width: 100%;
+
+    .posts {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+
+      .post {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #1a1919;
+
+        .user {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding-block: 0.45rem;
+
+          p {
+            font-size: 1.2rem;
+            color: whitesmoke;
+          }
+
+          .pfp {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 0, 0, 0);
+            background: conic-gradient(
+              from 45deg,
+              rgb(223, 89, 0),
+              rgb(147, 1, 192),
+              rgb(223, 89, 0)
+            );
+
+            img {
+              width: 2.5rem;
+              aspect-ratio: 1/1;
+              border-radius: 50%;
+            }
+          }
+        }
+        img {
+          width: 100%;
+        }
+
+        .icons {
+          display: flex;
+          justify-content: space-between;
+
+          .left {
+            display: flex;
+            gap: 0.65rem;
+          }
+
+          .liked {
+            fill: red;
+            color: red;
+          }
+
+          svg {
+            width: 1.75rem;
+            aspect-ratio: 1/1;
+            color: white;
+          }
+          button {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+          }
+        }
+      }
+    }
+  }
+}
