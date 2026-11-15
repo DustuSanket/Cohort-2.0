@@ -1,0 +1,63 @@
+.register-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+
+  .form-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    background-color: #1e1e1e;
+    border-radius: 1rem;
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+
+      h1 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid #333;
+        border-radius: 0.75rem;
+        background-color: #121212;
+        color: whitesmoke;
+        font-size: 0.85rem;
+        outline: none;
+
+        &::placeholder {
+          color: #777;
+        }
+
+        &:focus {
+          border-color: #555;
+        }
+      }
+    }
+
+    p {
+      margin-top: 1.2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+
+      .nav-to {
+        color: rgba(13, 180, 83, 0.842);
+        text-decoration: none;
+        font-weight: 500;
+
+        &:hover {
+          text-decoration: underline;
+          color: rgb(0, 187, 115);
+        }
+      }
+    }
+  }
+}
