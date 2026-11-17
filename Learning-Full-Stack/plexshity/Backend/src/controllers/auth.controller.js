@@ -1,7 +1,23 @@
 import userModel from "./../models/user.model.js";
 import jwt from "jsonwebtoken";
+import redis from "../config/cache.js";
 import { sendEmail } from "../services/mail.service.js";
-import { createWelcomeEmail } from "../templates/welcome-email.template.js";
+import {
+  createVerificationEmail,
+  createWelcomeEmail,
+} from "../templates/welcome-email.template.js";
+
+function createEmailVerificationUrl(email) {
+  const token = jwt.sign({ email }, process.env.JWT_SECRET, {
+    expiresIn: "1h",
+  });
+  const verificationUrl = new URL(
+    "/api/auth/verify-email",
+    process.env.BACKEND_URL,
+  );
+  verificationUrl.searchParams.set("token", token);
+  return verificationUrl.href;
+}
 
 /**
  * @desc    Registers a new user
@@ -9,7 +25,7 @@ import { createWelcomeEmail } from "../templates/welcome-email.template.js";
  * @access  Public
  */
 export async function register(req, res) {
-  const { fullname, email, password } = req.body;
+  const { fullName, email, password } = req.body;
 
   const isUserAlreadyExists = await userModel.findOne({ email });
 
@@ -21,20 +37,12 @@ export async function register(req, res) {
     });
   }
 
-  const user = await userModel.create({ fullname, email, password });
+  const user = await userModel.create({ fullName, email, password });
 
-  const emailVerificationToken = jwt.sign(
-    { email: user.email },
-    process.env.JWT_SECRET,
+  const welcomeEmail = createWelcomeEmail(
+    fullName,
+    createEmailVerificationUrl(user.email),
   );
-
-  const verificationUrl = new URL(
-    "/api/auth/verify-email",
-    process.env.BACKEND_URL,
-  );
-  verificationUrl.searchParams.set("token", emailVerificationToken);
-
-  const welcomeEmail = createWelcomeEmail(fullname, verificationUrl.href);
 
   await sendEmail({
     to: email,
@@ -45,7 +53,7 @@ export async function register(req, res) {
     success: true,
     user: {
       email: user.email,
-      fullname: user.fullname,
+      fullname: user.fullName,
       id: user._id,
       verified: user.verified,
       createdAt: user.createdAt,
@@ -82,7 +90,7 @@ export async function login(req, res) {
   }
 
   if (!user.verified) {
-    return res.status(400).json({
+    return res.status(401).json({
       message: "Please verify your email before logging in",
       success: false,
       err: "Email is not verified",
@@ -98,14 +106,19 @@ export async function login(req, res) {
     { expiresIn: "7d" },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
 
   res.status(200).json({
     message: "User logged in successfully",
     success: true,
     user: {
       id: user._id,
-      fullname: user.fullname,
+      fullname: user.fullName,
       email: user.email,
     },
   });
@@ -138,6 +151,21 @@ export async function getMe(req, res) {
 }
 
 /**
+ * @desc    Logouts the current user and balcklists token
+ * @route   GET /api/auth/logout
+ * @access  Private
+ */
+export async function logout(req, res) {
+  const token = req.cookies.token;
+  await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24 * 7);
+  res.clearCookie("token");
+
+  res.status(200).json({
+    message: "Logged out successfully",
+  });
+}
+
+/**
  * @desc    Verifies user's email
  * @route   GET /api/auth/verify-email
  * @access  Public
@@ -162,10 +190,11 @@ export async function verifyEmail(req, res) {
 
     await user.save();
 
-    const html = `<h2>Email verified successfully</h2>
-                <p>You can now go back and login into your account</p>`;
-
-    return res.send(html);
+    const confirmationUrl = new URL(
+      "/email-verified",
+      process.env.FRONTEND_URL,
+    );
+    return res.redirect(303, confirmationUrl.href);
   } catch (err) {
     return res.status(400).json({
       message: "Invalid or expired token",
@@ -173,4 +202,32 @@ export async function verifyEmail(req, res) {
       err: err.message,
     });
   }
+}
+
+/**
+ * @desc    Sends a fresh email verification link when appropriate
+ * @route   POST /api/auth/resend-verification
+ * @access  Public
+ */
+export async function resendVerificationEmail(req, res) {
+  const email = req.body.email.trim().toLowerCase();
+  const user = await userModel.findOne({ email });
+
+  if (user && !user.verified) {
+    const verificationEmail = createVerificationEmail(
+      user.fullName,
+      createEmailVerificationUrl(user.email),
+    );
+
+    await sendEmail({
+      to: user.email,
+      ...verificationEmail,
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message:
+      "If that address has an unverified account, a fresh verification link is on its way.",
+  });
 }

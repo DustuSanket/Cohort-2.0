@@ -19,7 +19,7 @@ const validate = (validations, message) => async (req, res, next) => {
 };
 
 const registerValidations = [
-  body("fullname")
+  body("fullName")
     .isString()
     .withMessage("Full name must be a string")
     .bail()
@@ -70,4 +70,20 @@ const loginValidations = [
 export const loginValidation = validate(
   loginValidations,
   "Invalid login details",
+);
+
+const resendVerificationValidations = [
+  body("email")
+    .isString()
+    .withMessage("Email must be a string")
+    .bail()
+    .trim()
+    .isEmail()
+    .withMessage("A valid email address is required")
+    .normalizeEmail(),
+];
+
+export const resendVerificationValidation = validate(
+  resendVerificationValidations,
+  "Enter a valid email address",
 );

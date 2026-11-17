@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Login from "../components/Login.jsx";
 import Register from "../components/Register.jsx";
+import { useSelector } from "react-redux";
+import { Navigate } from "react-router";
 
 const features = [
   {
@@ -95,14 +97,6 @@ function CuriosityFlow() {
             cy="200"
             r="1.7"
           />
-          <circle className="curiosity-node-halo" cx="151" cy="292" r="5.5" />
-          <circle
-            className="curiosity-node"
-            style={{ animationDelay: "-5s" }}
-            cx="151"
-            cy="292"
-            r="1.4"
-          />
           <circle className="curiosity-node-halo" cx="136" cy="410" r="6" />
           <circle
             className="curiosity-node"
@@ -111,14 +105,6 @@ function CuriosityFlow() {
             cy="410"
             r="1.5"
           />
-          <circle className="curiosity-node-halo" cx="232" cy="520" r="5.5" />
-          <circle
-            className="curiosity-node"
-            style={{ animationDelay: "-7s" }}
-            cx="232"
-            cy="520"
-            r="1.4"
-          />
           <circle className="curiosity-node-halo" cx="170" cy="630" r="7" />
           <circle
             className="curiosity-node"
@@ -126,14 +112,6 @@ function CuriosityFlow() {
             cx="170"
             cy="630"
             r="1.7"
-          />
-          <circle className="curiosity-node-halo" cx="246" cy="729" r="6" />
-          <circle
-            className="curiosity-node"
-            style={{ animationDelay: "-6s" }}
-            cx="246"
-            cy="729"
-            r="1.5"
           />
         </g>
 
@@ -224,7 +202,7 @@ function AuthPanel({ activeTab, onTabChange }) {
       </div>
 
       <div
-        className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
+        className="rounded-2xl border border-border bg-[#191c26] p-6 shadow-sm sm:p-8"
         id="auth-panel"
         role="tabpanel"
         aria-labelledby={isLogin ? "login-tab" : "register-tab"}
@@ -288,6 +266,13 @@ function AuthPanel({ activeTab, onTabChange }) {
 export default function Home() {
   const [activeTab, setActiveTab] = useState("login");
 
+  const user = useSelector((state) => state.auth.user);
+  const loading = useSelector((state) => state.auth.loading);
+
+  if (!loading && user) {
+    return <Navigate to="/" />;
+  }
+
   return (
     <main className="dark grid min-h-svh grid-cols-1 bg-canvas font-sans text-primary lg:grid-cols-2">
       <section
@@ -302,7 +287,7 @@ export default function Home() {
             aria-label="Plexshity home"
           >
             <img
-              className="size-11 rounded-xl object-cover shadow-[0_0_18px_rgba(183,165,203,0.11)]"
+              className="size-11 rounded-xl object-cover shadow-[0_0_16px_rgba(183,165,203,0.2)]"
               src="https://lh3.googleusercontent.com/aida/ALJJyrCUEYIj6umqg24jJkprDxeGm9ZBbHNQbDDqCjqV5lbpcu4Sb12mboWXHl3r5U-ljvFG9dsoLUviHlpW3Id9eYV17nK6KeLiaKi25p8wS5cZeyMjCr4ZFLqREgG5ToEMRLnWTVG3W8Yjl8HWFYg1DH-SYt1135woy3y9mmj0Yt8bV8OiyeWj6fh0Y2tREk9RAW5WPPLMpPZMsSpOF78YOiHon4UqnR8u821Ufr2wQyI"
               alt=""
               referrerPolicy="no-referrer"
@@ -332,10 +317,7 @@ export default function Home() {
               everything you learn can lead somewhere.
             </p>
 
-            <ul
-              className="mt-7 grid gap-3"
-              aria-label="Plexshity features"
-            >
+            <ul className="mt-7 grid gap-3" aria-label="Plexshity features">
               {features.map((feature) => (
                 <li
                   className="flex min-h-[68px] items-center gap-3.5 rounded-xl border border-border bg-card px-3 transition-colors duration-300 ease-out hover:border-accent/20 hover:bg-card-hover"

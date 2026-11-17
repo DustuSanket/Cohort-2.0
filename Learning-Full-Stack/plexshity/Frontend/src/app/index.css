@@ -35,7 +35,7 @@
   stroke: #b7a5cb;
   stroke-width: 1.15;
   stroke-linecap: round;
-  stroke-opacity: 0.065;
+  stroke-opacity: 0.085;
   transition:
     stroke 900ms ease,
     stroke-opacity 900ms ease,
@@ -43,7 +43,7 @@
 }
 
 .curiosity-path-branch {
-  stroke-opacity: 0.05;
+  stroke-opacity: 0.065;
 }
 
 .curiosity-travel-glow {

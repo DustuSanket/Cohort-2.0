@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { useNavigate } from "react-router";
 
 const inputClassName =
   "mt-1.5 w-full rounded-lg border border-border bg-surface-dim px-3.5 py-3 text-sm text-primary outline-none transition-all duration-200 ease-out placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20";
@@ -9,9 +11,29 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [submitMessage, setSubmitMessage] = useState("");
 
-  function submitHandler(e) {
+  const { registerHandler } = useAuth();
+  const navigate = useNavigate();
+
+  const payload = {
+    fullName,
+    email,
+    password,
+  };
+
+  async function submitHandler(e) {
     e.preventDefault();
-    setSubmitMessage("This is a preview; account creation isn’t connected yet.");
+
+    setSubmitMessage("");
+    const result = await registerHandler(payload);
+
+    if (!result.success) {
+      setSubmitMessage(result.message);
+      return;
+    }
+
+    navigate("/verify-email", {
+      state: { email, reason: "registration" },
+    });
   }
 
   return (

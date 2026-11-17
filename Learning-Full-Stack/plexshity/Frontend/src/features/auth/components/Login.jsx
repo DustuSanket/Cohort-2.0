@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { useNavigate } from "react-router";
 
 const inputClassName =
   "mt-1.5 w-full rounded-lg border border-border bg-surface-dim px-3.5 py-3 text-sm text-primary outline-none transition-all duration-200 ease-out placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20";
@@ -8,9 +10,36 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [submitMessage, setSubmitMessage] = useState("");
 
-  function submitHandler(e) {
+  const { loginHandler } = useAuth();
+  const navigate = useNavigate();
+
+  const payload = {
+    email,
+    password,
+  };
+
+  async function submitHandler(e) {
     e.preventDefault();
-    setSubmitMessage("This is a preview; sign-in isn’t connected yet.");
+
+    setSubmitMessage("");
+    const result = await loginHandler(payload);
+
+    if (result.success) {
+      navigate("/");
+      return;
+    }
+
+    if (
+      result.status === 401 ||
+      /verify your email/i.test(result.message)
+    ) {
+      navigate("/verify-email", {
+        state: { email, reason: "login" },
+      });
+      return;
+    }
+
+    setSubmitMessage(result.message);
   }
 
   return (
