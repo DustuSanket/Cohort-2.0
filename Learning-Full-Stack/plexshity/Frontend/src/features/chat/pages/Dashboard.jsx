@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import ChatComposer from "../components/ChatComposer.jsx";
 import ChatConversation from "../components/ChatConversation.jsx";
+import BrandSignature from "../components/BrandSignature.jsx";
 import HomeOverview from "../components/HomeOverview.jsx";
 import Icon from "../components/Icon.jsx";
 import Sidebar from "../components/Sidebar.jsx";
@@ -142,6 +143,7 @@ export default function Dashboard() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
     window.localStorage.setItem("plexshity-theme", nextTheme);
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
   }
 
   async function logoutFromDashboard() {
@@ -152,9 +154,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div
-      className={`dashboard-app ${theme === "dark" ? "dark" : "dashboard-light"}`}
-    >
+    <div className="dashboard-app">
       <div className="flex h-svh min-h-[480px] overflow-hidden bg-canvas text-primary">
         <Sidebar
           activeChatId={currentChatId}
@@ -217,8 +217,9 @@ export default function Dashboard() {
               </div>
             </>
           ) : (
-            <section className="flex min-h-0 flex-1 items-center justify-center px-5 py-12">
+            <section className="flex min-h-0 flex-1 items-center justify-center px-5 pb-20 pt-6">
               <div className="w-full max-w-[760px]">
+                <BrandSignature className="mb-8 sm:mb-10" variant="featured" />
                 <h1 className="mb-7 text-center text-3xl font-semibold tracking-[-0.035em] text-primary sm:mb-9 sm:text-4xl">
                   Where will your curiosity take you?
                 </h1>

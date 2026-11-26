@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
+import redis from "../config/cache.js";
 
-export function identifyUser(req, res, next) {
+export async function identifyUser(req, res, next) {
   const token = req.cookies.token;
 
   if (!token) {
@@ -8,6 +9,14 @@ export function identifyUser(req, res, next) {
       message: "Unauthorized Access",
       success: false,
       err: "No token provided",
+    });
+  }
+
+  const isTokenBlacklisted = await redis.get(token);
+
+  if (isTokenBlacklisted) {
+    return res.status(401).json({
+      message: "Invalid Token",
     });
   }
 

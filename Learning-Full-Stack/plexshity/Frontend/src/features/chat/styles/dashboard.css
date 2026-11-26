@@ -2,20 +2,6 @@
   min-height: 100svh;
 }
 
-.dashboard-light {
-  color-scheme: light;
-  --canvas: #f7f5f8;
-  --surface: #fcfbfd;
-  --surface-dim: #f0edf3;
-  --card: #ffffff;
-  --card-hover: #f0edf4;
-  --icon-surface: #ece6f1;
-  --text-primary: #292532;
-  --text-muted: #716c7a;
-  --border: rgba(57, 48, 68, 0.12);
-  --accent: #aa96bf;
-}
-
 .dashboard-sidebar {
   min-width: 0;
 }
@@ -64,6 +50,17 @@
   animation-delay: 240ms;
 }
 
+.chat-thinking-mark {
+  animation: chat-logo-spin 3s linear infinite;
+  filter: drop-shadow(0 0 4px rgb(2 132 199 / 0.32));
+}
+
+@keyframes chat-logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes chat-dot-wiggle {
   0%,
   60%,
@@ -78,12 +75,8 @@
   }
 }
 
-.dashboard-light .dashboard-error {
-  color: #b91c1c;
-}
-
-.dashboard-app.dark .dashboard-error {
-  color: #fecaca;
+.dashboard-error {
+  color: var(--error);
 }
 
 .chat-markdown > :first-child {
@@ -202,7 +195,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat-loading-dots i {
+  .chat-loading-dots i,
+  .chat-thinking-mark {
     animation: none;
   }
 }

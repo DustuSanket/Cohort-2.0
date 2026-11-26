@@ -19,6 +19,7 @@ const features = [
     icon: "bookmark",
     title: "Save the good bits",
     description: "Keep useful discoveries and return to them with context.",
+    tone: "tertiary",
   },
 ];
 
@@ -202,7 +203,7 @@ function AuthPanel({ activeTab, onTabChange }) {
       </div>
 
       <div
-        className="rounded-2xl border border-border bg-[#191c26] p-6 shadow-sm sm:p-8"
+        className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
         id="auth-panel"
         role="tabpanel"
         aria-labelledby={isLogin ? "login-tab" : "register-tab"}
@@ -274,7 +275,7 @@ export default function Home() {
   }
 
   return (
-    <main className="dark grid min-h-svh grid-cols-1 bg-canvas font-sans text-primary lg:grid-cols-2">
+    <main className="grid min-h-svh grid-cols-1 bg-canvas font-sans text-primary lg:grid-cols-2">
       <section
         className="relative isolate flex min-h-[680px] items-center overflow-hidden bg-[image:var(--hero-gradient)] px-6 py-8 sm:px-10 lg:min-h-svh lg:px-12 xl:px-20"
         aria-labelledby="hero-title"
@@ -286,15 +287,16 @@ export default function Home() {
             href="/"
             aria-label="Plexshity home"
           >
-            <img
-              className="size-11 rounded-xl object-cover shadow-[0_0_16px_rgba(183,165,203,0.2)]"
-              src="https://lh3.googleusercontent.com/aida/ALJJyrCUEYIj6umqg24jJkprDxeGm9ZBbHNQbDDqCjqV5lbpcu4Sb12mboWXHl3r5U-ljvFG9dsoLUviHlpW3Id9eYV17nK6KeLiaKi25p8wS5cZeyMjCr4ZFLqREgG5ToEMRLnWTVG3W8Yjl8HWFYg1DH-SYt1135woy3y9mmj0Yt8bV8OiyeWj6fh0Y2tREk9RAW5WPPLMpPZMsSpOF78YOiHon4UqnR8u821Ufr2wQyI"
-              alt=""
-              referrerPolicy="no-referrer"
-            />
+            <span className="brand-mark grid size-11 shrink-0 place-items-center rounded-xl">
+              <img
+                className="size-10 object-contain"
+                src="/Plexshity-io.png"
+                alt=""
+              />
+            </span>
             <span className="grid gap-0.5">
               <span className="text-base font-semibold tracking-tight text-primary">
-                Plexshity<span className="text-accent">•</span>
+                Plexshity<span className="text-accent">.io</span>
               </span>
               <span className="text-xs text-muted">
                 A home for your curiosity
@@ -323,7 +325,13 @@ export default function Home() {
                   className="flex min-h-[68px] items-center gap-3.5 rounded-xl border border-border bg-card px-3 transition-colors duration-300 ease-out hover:border-accent/20 hover:bg-card-hover"
                   key={feature.title}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-icon-surface text-accent">
+                  <span
+                    className={`grid size-10 shrink-0 place-items-center rounded-lg ${
+                      feature.tone === "tertiary"
+                        ? "bg-tertiary-surface text-tertiary"
+                        : "bg-icon-surface text-accent"
+                    }`}
+                  >
                     <FeatureIcon name={feature.icon} />
                   </span>
                   <span className="grid gap-1">

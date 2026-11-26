@@ -20,7 +20,8 @@ export default function Sidebar({
 }) {
   const [chatMenuId, setChatMenuId] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const fullName = user?.fullname || user?.fullName || user?.email || "Your account";
+  const fullName =
+    user?.fullname || user?.fullName || user?.email || "Your account";
   const initials = fullName
     .split(/\s+/)
     .slice(0, 2)
@@ -60,7 +61,7 @@ export default function Sidebar({
         >
           {!collapsed && (
             <span className="truncate text-[15px] font-semibold tracking-tight text-primary">
-              Plexshity<span className="text-accent">.</span>
+              Plexshity<span className="text-accent">.io</span>
             </span>
           )}
           <button
@@ -79,7 +80,7 @@ export default function Sidebar({
 
         <div className={`space-y-2 px-3 ${collapsed ? "px-2" : ""}`}>
           <button
-            className={`flex min-h-11 w-full items-center gap-3 rounded-xl bg-accent px-3 text-sm font-semibold text-[#211d28] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`flex min-h-11 w-full items-center gap-3 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-foreground transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               collapsed ? "justify-center px-0" : ""
             }`}
             onClick={() => {
@@ -178,7 +179,11 @@ export default function Sidebar({
                           className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-red-500 transition hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                           disabled={!onDeleteChat}
                           onClick={() => handleDelete(chat)}
-                          title={!onDeleteChat ? "Connect the delete handler in useChat first" : undefined}
+                          title={
+                            !onDeleteChat
+                              ? "Connect the delete handler in useChat first"
+                              : undefined
+                          }
                           type="button"
                         >
                           <Icon name="trash" />
@@ -200,9 +205,7 @@ export default function Sidebar({
         >
           <div
             className={`flex items-center rounded-2xl border border-border bg-card ${
-              collapsed
-                ? "flex-col gap-2 p-2"
-                : "gap-3 px-3 py-3"
+              collapsed ? "flex-col gap-2 p-2" : "gap-3 px-3 py-3"
             }`}
           >
             <div
@@ -213,7 +216,10 @@ export default function Sidebar({
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-primary" title={fullName}>
+                <p
+                  className="truncate text-sm font-medium text-primary"
+                  title={fullName}
+                >
                   {fullName}
                 </p>
                 <p className="mt-0.5 text-xs text-muted">Plexshity member</p>
@@ -236,9 +242,7 @@ export default function Sidebar({
           {settingsOpen && (
             <div
               className={`absolute bottom-full z-30 mb-2 rounded-xl border border-border bg-card p-2 shadow-xl ${
-                collapsed
-                  ? "left-[calc(100%+0.5rem)] w-56"
-                  : "left-3 right-3"
+                collapsed ? "left-[calc(100%+0.5rem)] w-56" : "left-3 right-3"
               }`}
             >
               <button

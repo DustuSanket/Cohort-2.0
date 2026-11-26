@@ -66,7 +66,7 @@ export default function ChatComposer({ onSend, disabled }) {
         </p>
         <button
           aria-label="Send message"
-          className="grid size-10 place-items-center rounded-xl bg-accent text-[#211d28] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-50"
+          className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-50"
           disabled={disabled}
           type="submit"
         >

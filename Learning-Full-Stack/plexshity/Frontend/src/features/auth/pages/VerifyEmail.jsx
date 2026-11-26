@@ -3,9 +3,6 @@ import { Link, Navigate, useLocation } from "react-router";
 import { useSelector } from "react-redux";
 import { resendVerificationEmail } from "../services/auth.api";
 
-const logoUrl =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCUEYIj6umqg24jJkprDxeGm9ZBbHNQbDDqCjqV5lbpcu4Sb12mboWXHl3r5U-ljvFG9dsoLUviHlpW3Id9eYV17nK6KeLiaKi25p8wS5cZeyMjCr4ZFLqREgG5ToEMRLnWTVG3W8Yjl8HWFYg1DH-SYt1135woy3y9mmj0Yt8bV8OiyeWj6fh0Y2tREk9RAW5WPPLMpPZMsSpOF78YOiHon4UqnR8u821Ufr2wQyI";
-
 export default function VerifyEmail() {
   const { state } = useLocation();
   const user = useSelector((state) => state.auth.user);
@@ -45,7 +42,7 @@ export default function VerifyEmail() {
   const isLoginAttempt = state?.reason === "login";
 
   return (
-    <main className="dark min-h-svh bg-canvas px-5 py-8 text-primary sm:px-8 sm:py-12">
+    <main className="min-h-svh bg-canvas px-5 py-8 text-primary sm:px-8 sm:py-12">
       <div className="mx-auto w-full max-w-[500px]">
         <header className="mb-10 flex items-center justify-between">
           <Link
@@ -53,14 +50,15 @@ export default function VerifyEmail() {
             to="/home"
             aria-label="Plexshity"
           >
-            <img
-              className="size-10 rounded-xl object-cover shadow-[0_0_16px_rgba(183,165,203,0.2)]"
-              src={logoUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-            />
+            <span className="brand-mark grid size-11 shrink-0 place-items-center rounded-xl">
+              <img
+                className="size-10 object-contain"
+                src="/Plexshity-io.png"
+                alt=""
+              />
+            </span>
             <span className="text-base font-semibold tracking-tight">
-              Plexshity<span className="text-accent">•</span>
+              Plexshity<span className="text-accent">.io</span>
             </span>
           </Link>
 
@@ -72,7 +70,7 @@ export default function VerifyEmail() {
           </Link>
         </header>
 
-        <section className="rounded-2xl border border-border bg-[#191c26] px-6 py-8 shadow-[0_16px_40px_rgba(0,0,0,0.16)] sm:px-10 sm:py-10">
+        <section className="rounded-2xl border border-border bg-card px-6 py-8 shadow-[0_16px_40px_rgba(0,0,0,0.12)] sm:px-10 sm:py-10">
           <div className="mx-auto mb-6 grid size-14 place-items-center rounded-2xl border border-accent/15 bg-accent/10 text-accent">
             <svg
               aria-hidden="true"
@@ -108,13 +106,13 @@ export default function VerifyEmail() {
               </p>
             )}
             <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-muted">
-              Your verification link is valid for 1 hour. If it expires, you
-              can request a new one below.
+              Your verification link is valid for 1 hour. If it expires, you can
+              request a new one below.
             </p>
           </div>
 
           <Link
-            className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-[#211d28] transition-colors duration-200 hover:bg-[#a895bf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition duration-200 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             to="/home"
           >
             Back to login
@@ -137,10 +135,7 @@ export default function VerifyEmail() {
               {message}
             </p>
             {errorMessage && (
-              <p
-                className="mt-2 text-xs leading-5 text-red-300"
-                role="alert"
-              >
+              <p className="auth-error mt-2 text-xs leading-5" role="alert">
                 {errorMessage}
               </p>
             )}

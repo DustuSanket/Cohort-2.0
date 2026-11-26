@@ -122,10 +122,16 @@ export default function ChatConversation({
 
           {pendingMessage?.status === "sending" && (
             <p
-              aria-label="Waiting for a reply"
+              aria-label="Plexshity is responding"
               className="mr-auto flex min-h-8 items-center rounded-2xl bg-card-hover px-4 text-muted"
               role="status"
             >
+              <img
+                alt=""
+                aria-hidden="true"
+                className="chat-thinking-mark mr-2 size-5 object-contain"
+                src="/Plexshity-favicon.png"
+              />
               <span aria-hidden="true" className="chat-loading-dots">
                 <i />
                 <i />
@@ -135,7 +141,7 @@ export default function ChatConversation({
           )}
           {pendingMessage?.status === "failed" && (
             <div className="mr-auto flex flex-wrap items-center gap-3 text-sm">
-              <p className="text-red-500 dark:text-red-300">
+              <p className="auth-error">
                 {pendingMessage.error || "That message didn’t send."}
               </p>
               <button

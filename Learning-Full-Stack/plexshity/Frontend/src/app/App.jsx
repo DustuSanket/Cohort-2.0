@@ -7,6 +7,8 @@ const App = () => {
   const auth = useAuth();
 
   useEffect(() => {
+    const theme = window.localStorage.getItem("plexshity-theme") || "dark";
+    document.documentElement.classList.toggle("dark", theme === "dark");
     auth.getMeHandler();
   }, []);
 

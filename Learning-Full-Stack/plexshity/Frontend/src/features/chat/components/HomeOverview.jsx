@@ -1,3 +1,5 @@
+import BrandSignature from "./BrandSignature.jsx";
+
 const starterPrompts = [
   "Explain a difficult idea in simple terms",
   "Help me plan a productive week",
@@ -13,19 +15,22 @@ export default function HomeOverview({
   const recentChats = chats.slice(0, 4);
 
   return (
-    <section className="min-h-0 flex-1 overflow-y-auto px-5 py-12 sm:px-8 sm:py-16">
+    <section className="min-h-0 flex-1 overflow-y-auto px-5 py-10 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-[900px]">
-        <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-accent">
-          Your space to explore
-        </p>
-        <h1 className="max-w-[680px] text-3xl font-semibold tracking-[-0.035em] text-primary sm:text-4xl">
-          Where will your curiosity take you?
-        </h1>
-        <p className="mt-3 max-w-[600px] text-sm leading-6 text-muted sm:text-base">
-          Ask a question, explore an idea, or pick a starting point below.
-        </p>
+        <div className="mb-11 flex flex-col items-center text-center sm:mb-14">
+          <BrandSignature className="mb-4 sm:mb-5" variant="home" />
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-accent">
+            Your space to explore
+          </p>
+          <h1 className="max-w-[720px] text-3xl font-semibold tracking-[-0.035em] text-primary sm:text-4xl">
+            Where will your curiosity take you?
+          </h1>
+          <p className="mt-3 max-w-[600px] text-sm leading-6 text-muted sm:text-base">
+            Ask a question, explore an idea, or pick a starting point below.
+          </p>
+        </div>
 
-        <section className="mt-10">
+        <section>
           <div className="mb-3">
             <h2 className="text-sm font-semibold text-primary">
               Try a conversation starter

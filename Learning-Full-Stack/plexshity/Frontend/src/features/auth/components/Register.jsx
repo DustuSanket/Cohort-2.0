@@ -103,7 +103,7 @@ export default function Register() {
       </label>
 
       <button
-        className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-[#211d28] transition-colors duration-200 ease-out hover:bg-[#a895bf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition duration-200 ease-out hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         type="submit"
       >
         Create account

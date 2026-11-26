@@ -12,9 +12,32 @@ function escapeHtml(value) {
   });
 }
 
+function getLogoUrl() {
+  const frontendUrl = process.env.FRONTEND_URL;
+  if (!frontendUrl) {
+    throw new Error("FRONTEND_URL is required to generate the email logo URL.");
+  }
+
+  return new URL("/Plexshity-io.png", frontendUrl).href;
+}
+
+function renderEmailBrand(logoUrl, wordmarkColor) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+  <tr>
+    <td style="padding-right:12px;">
+      <img src="${logoUrl}" alt="" width="44" height="44" style="display:block;width:44px;height:44px;">
+    </td>
+    <td style="font-size:14px;font-weight:bold;letter-spacing:1px;color:${wordmarkColor};">
+      PLEXSHITY
+    </td>
+  </tr>
+</table>`;
+}
+
 export function createWelcomeEmail(fullname, verificationUrl) {
   const safeFullname = escapeHtml(fullname);
   const safeVerificationUrl = escapeHtml(verificationUrl);
+  const safeLogoUrl = escapeHtml(getLogoUrl());
 
   return {
     subject: "Welcome to Plexshity",
@@ -47,7 +70,7 @@ The Plexshity team`,
           <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e6e9ed;border-radius:12px;">
             <tr>
               <td style="padding:36px 40px 24px;">
-                <p style="margin:0 0 24px;color:#2457d6;font-size:14px;font-weight:bold;letter-spacing:1px;">PLEXSHITY</p>
+                ${renderEmailBrand(safeLogoUrl, "#2457d6")}
                 <h1 style="margin:0 0 16px;font-size:28px;line-height:1.3;color:#17202a;">Welcome, ${safeFullname}!</h1>
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#46515c;">We're glad you're here. Plexshity helps you explore questions and find useful answers in one place.</p>
                 <p style="margin:0;font-size:16px;line-height:1.6;color:#46515c;">We're excited to be part of your journey.</p>
@@ -84,6 +107,7 @@ The Plexshity team`,
 export function createVerificationEmail(fullName, verificationUrl) {
   const safeFullName = escapeHtml(fullName);
   const safeVerificationUrl = escapeHtml(verificationUrl);
+  const safeLogoUrl = escapeHtml(getLogoUrl());
 
   return {
     subject: "Your Plexshity verification link",
@@ -109,7 +133,7 @@ If you didn't create this account, you can safely ignore this email.`,
           <table role="presentation" cellpadding="0" cellspacing="0" width="480" style="width:100%;max-width:480px;background-color:#191c26;border:1px solid #30313b;border-radius:16px;">
             <tr>
               <td style="padding:36px 32px;">
-                <p style="margin:0 0 24px;color:#eeedf1;font-size:16px;font-weight:bold;">Plexshity</p>
+                ${renderEmailBrand(safeLogoUrl, "#eeedf1")}
                 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.3;color:#eeedf1;">Verify your email</h1>
                 <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#a4a5b0;">Hi ${safeFullName}, use the button below to verify your email and finish setting up your account. This link expires in 1 hour; if it expires, request another verification email from Plexshity.</p>
                 <p style="margin:0 0 24px;">
