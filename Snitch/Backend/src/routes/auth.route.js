@@ -7,20 +7,42 @@ import {
   register,
   login,
   googleCallback,
+  logout,
 } from "../controllers/auth.controller.js";
 import passport from "passport";
+import { identifyUser } from "../middlewares/auth.middleware.js";
 
 const authRouter = Router();
 
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
 authRouter.post("/register", registerValidator, register);
 
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
 authRouter.post("/login", loginValidator, login);
 
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
 authRouter.get(
   "/google",
   passport.authenticate("google", { scope: ["profile", "email"] }),
 );
 
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
 authRouter.get(
   "/google/callback",
   passport.authenticate("google", {
@@ -29,5 +51,12 @@ authRouter.get(
   }),
   googleCallback,
 );
+
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
+authRouter.get("/logout", identifyUser, logout);
 
 export default authRouter;

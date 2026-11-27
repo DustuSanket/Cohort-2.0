@@ -1,11 +1,13 @@
 import userModel from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import { config } from "./../config/config.js";
+import redis from "../config/cache.js";
 
 async function sendTokenResponse(user, res, message) {
   const token = jwt.sign(
     {
       id: user._id,
+      role: user.role,
     },
     config.JWT_SECRET,
     { expiresIn: "7d" },
@@ -26,6 +28,11 @@ async function sendTokenResponse(user, res, message) {
   });
 }
 
+/**
+ * @desc    Controller description
+ * @route   GET /api/
+ * @access  Private
+ */
 export async function register(req, res) {
   const { name, email, contact, password, isSeller } = req.body;
 
@@ -58,6 +65,11 @@ export async function register(req, res) {
   }
 }
 
+/**
+ * @desc    Controller description
+ * @route   GET /api/
+ * @access  Private
+ */
 export async function login(req, res) {
   const { identifier, password } = req.body;
 
@@ -89,6 +101,11 @@ export async function login(req, res) {
   }
 }
 
+/**
+ * @desc    Controller description
+ * @route   GET /api/
+ * @access  Private
+ */
 export async function googleCallback(req, res) {
   try {
     const { id, displayName, emails } = req.user;
@@ -107,6 +124,7 @@ export async function googleCallback(req, res) {
     const token = jwt.sign(
       {
         id: user._id,
+        role: user.role,
       },
       config.JWT_SECRET,
       { expiresIn: "7d" },
@@ -117,5 +135,27 @@ export async function googleCallback(req, res) {
   } catch (error) {
     console.error(error);
     return res.redirect("http://localhost:5173/login?success=false");
+  }
+}
+
+/**
+ * @desc    Controller description
+ * @route   GET /api/
+ * @access  Private
+ */
+export async function logout(req, res) {
+  try {
+    const token = req.cookies.token;
+    await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24 * 7);
+    res.clearCookie("token");
+    return res.status(200).json({
+      message: "Logged out successfully",
+    });
+  } catch (err) {
+    console.error("Logout failed Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to logout current user",
+    });
   }
 }
