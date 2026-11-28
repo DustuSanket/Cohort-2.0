@@ -14,6 +14,9 @@ export async function uploadFile({
     file: await toFile(buffer, fileName),
     fileName,
     folder,
+    transformation: {
+      pre: "w-1600,c-at_max,q-85",
+    },
   });
   return {
     url: result.url,

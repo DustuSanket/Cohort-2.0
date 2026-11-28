@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const authApi = axios.create({
-  baseURL: "http://localhost:3000/api/auth",
+  baseURL: "/api/auth",
   withCredentials: true,
 });
 
@@ -27,5 +27,15 @@ export async function login(identifier, password) {
     identifier,
     password,
   });
+  return response;
+}
+
+export async function logout() {
+  const response = await authApi.get("/logout");
+  return response;
+}
+
+export async function getMe() {
+  const response = await authApi.get("/me");
   return response;
 }

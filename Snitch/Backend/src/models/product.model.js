@@ -90,7 +90,7 @@ const productSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-productSchema.pre("validate", function (next) {
+productSchema.pre("validate", function () {
   if (this.isModified("title") && !this.slug) {
     const baseSlug = slugify(this.title, { lower: true, strict: true });
     const randomSuffix = crypto.randomBytes(2).toString("hex");
@@ -105,8 +105,6 @@ productSchema.pre("validate", function (next) {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     this.sku = `PRD-${titlePrefix || "GEN"}-${randomNum}`;
   }
-
-  next();
 });
 productSchema.index({ title: "text", description: "text" });
 

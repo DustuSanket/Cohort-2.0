@@ -26,7 +26,7 @@ categoryRouter.post(
 );
 
 /**
- * @route   PATCH /api/category/delete
+ * @route   PATCH /api/category/transfer-products
  * @desc    Seller can transfer products of a category to another new or existing one
  * @access  Private
  */

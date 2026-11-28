@@ -2,6 +2,7 @@ import { config } from "./config/config.js";
 import cookieParser from "cookie-parser";
 import express from "express";
 import cors from "cors";
+import morgan from "morgan";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import authRouter from "./routes/auth.route.js";
@@ -10,6 +11,7 @@ import categoryRouter from "./routes/category.route.js";
 
 const app = express();
 
+app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 app.use(
@@ -40,7 +42,7 @@ app.use("/api/auth", authRouter);
 
 app.use("/api/products", productRouter);
 
-app.use("/api/cateogory", categoryRouter);
+app.use("/api/category", categoryRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

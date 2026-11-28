@@ -5,9 +5,15 @@ import {
   createProduct,
   getSellerInventory,
   getAllProducts,
-  seeProductDetails,
+  getProductDetails,
+  removeProduct,
+  updateProductDetails,
+  getSellerProductDetails,
 } from "../controllers/product.controller.js";
-import { newProductValidator } from "../validators/product.validator.js";
+import {
+  newProductValidator,
+  updateProductValidator,
+} from "../validators/product.validator.js";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -30,6 +36,27 @@ productRouter.post(
   newProductValidator,
   createProduct,
 );
+
+/**
+ * @route   PATCH /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
+productRouter.patch(
+  "/update/:slug",
+  identifySeller,
+  upload.array("images", 7),
+  updateProductValidator,
+  updateProductDetails,
+);
+
+/**
+ * @route   DELETE /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
+productRouter.delete("/remove/:slug", identifySeller, removeProduct);
+
 /**
  * @route   GET /api/products/
  * @desc    Any user can see all the products
@@ -45,10 +72,17 @@ productRouter.get("/", getAllProducts);
 productRouter.get("/inventory", identifySeller, getSellerInventory);
 
 /**
- * @route   GET /api/products/:sku
- * @desc    Any user can view the details of the products
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
+productRouter.get("/inventory/:slug", identifySeller, getSellerProductDetails);
+
+/**
+ * @route   GET /api/products/:slug
+ * @desc    Any user can view the details of the listed products
  * @access  Public
  */
-productRouter.get("/:slug", seeProductDetails);
+productRouter.get("/:slug", getProductDetails);
 
 export default productRouter;

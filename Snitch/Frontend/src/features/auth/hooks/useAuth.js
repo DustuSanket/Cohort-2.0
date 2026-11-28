@@ -1,5 +1,10 @@
-import { register, login } from "../services/auth.api";
-import { setUser, setLoading, setError } from "../states/auth.slice";
+import { register, login, logout, getMe } from "../services/auth.api.js";
+import {
+  setUser,
+  setLoading,
+  setError,
+  setAuthChecked,
+} from "../states/auth.slice.js";
 import { useDispatch } from "react-redux";
 
 export const useAuth = () => {
@@ -16,8 +21,9 @@ export const useAuth = () => {
       dispatch(setError(null));
       dispatch(setLoading(true));
       const response = await register(name, email, contact, password, isSeller);
-      dispatch(setUser(response.data));
-      return true;
+      const userData = response.data?.user || response.data;
+      dispatch(setUser(userData));
+      return userData;
     } catch (error) {
       dispatch(setError(error?.response?.data || { message: error.message }));
       return false;
@@ -31,7 +37,23 @@ export const useAuth = () => {
       dispatch(setError(null));
       dispatch(setLoading(true));
       const response = await login(identifier, password);
-      dispatch(setUser(response.data));
+      const userData = response.data?.user || response.data;
+      dispatch(setUser(userData));
+      return userData;
+    } catch (error) {
+      dispatch(setError(error?.response?.data || { message: error.message }));
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      dispatch(setError(null));
+      dispatch(setLoading(true));
+      await logout();
+      dispatch(setUser(null));
       return true;
     } catch (error) {
       dispatch(setError(error?.response?.data || { message: error.message }));
@@ -41,5 +63,21 @@ export const useAuth = () => {
     }
   };
 
-  return { handleRegister, handleLogin };
+  const handleGetMe = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await getMe();
+      const userData = response.data?.user || response.data;
+      dispatch(setUser(userData));
+      return userData;
+    } catch {
+      dispatch(setUser(null));
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+      dispatch(setAuthChecked(true));
+    }
+  };
+
+  return { handleRegister, handleLogin, handleLogout, handleGetMe };
 };

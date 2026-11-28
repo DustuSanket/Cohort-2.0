@@ -1,4 +1,5 @@
 import categoryModel from "../models/category.model.js";
+import productModel from "../models/product.model.js";
 import slugify from "slugify";
 
 /**
@@ -18,7 +19,7 @@ export async function createNewCategory(req, res) {
       return res.status(200).json({
         success: true,
         message: "Category already exists in catalog",
-        category: existing,
+        category: alreadyExists,
         isExisting: true,
       });
     }
@@ -78,6 +79,14 @@ export async function transferCategoryProducts(req, res) {
       { category: fromCategory, seller: seller._id },
       { $set: { category: toCategory } },
     );
+
+    if (result.matchedCount === 0) {
+      return res.status(200).json({
+        success: false,
+        message: "No products available to transfer",
+        modifiedCount: 0,
+      });
+    }
 
     return res.status(200).json({
       success: true,

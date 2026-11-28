@@ -72,15 +72,18 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
-    const success = await handleRegister(
+    const createdUser = await handleRegister(
       formData.fullname.trim(),
       formData.email.trim(),
       formData.contact.trim(),
       formData.password,
       formData.isSeller,
     );
-    if (success) {
-      navigate("/");
+    if (createdUser) {
+      navigate(
+        createdUser.role === "Seller" ? "/seller/dashboard" : "/",
+        { replace: true },
+      );
     }
   };
 

@@ -27,11 +27,10 @@ const categorySchema = new mongoose.Schema({
   },
 });
 
-categorySchema.pre("validate", function (next) {
+categorySchema.pre("validate", function () {
   if (this.isModified("title") && !this.slug) {
     this.slug = slugify(this.title, { lower: true, strict: true });
   }
-  next();
 });
 
 const categoryModel = new mongoose.model("categories", categorySchema);

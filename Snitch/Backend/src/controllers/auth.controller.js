@@ -74,9 +74,11 @@ export async function login(req, res) {
   const { identifier, password } = req.body;
 
   try {
-    const user = await userModel.findOne({
-      $or: [{ email: identifier }, { contact: identifier }],
-    });
+    const user = await userModel
+      .findOne({
+        $or: [{ email: identifier }, { contact: identifier }],
+      })
+      .select("+password");
 
     if (!user) {
       return res.status(400).json({
@@ -84,7 +86,9 @@ export async function login(req, res) {
         success: false,
       });
     }
-    const isValidPassword = await user.comparePassword(password);
+    const isValidPassword = user.password
+      ? await user.comparePassword(password)
+      : false;
     if (!isValidPassword) {
       return res.status(400).json({
         message: "Wrong Password try again",
@@ -156,6 +160,34 @@ export async function logout(req, res) {
     return res.status(500).json({
       success: false,
       message: "Failed to logout current user",
+    });
+  }
+}
+
+/**
+ * @desc    Controller description
+ * @route   GET /api/
+ * @access  Private
+ */
+export async function getMe(req, res) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        message: "Unauthorized: User not found",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      message: "User found successfully",
+      success: true,
+      user: req.user,
+    });
+  } catch (err) {
+    console.error("GetMe Error:", err);
+    return res.status(500).json({
+      message: "Failed to fetch the user",
+      success: false,
     });
   }
 }

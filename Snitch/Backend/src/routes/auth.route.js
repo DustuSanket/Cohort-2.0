@@ -8,6 +8,7 @@ import {
   login,
   googleCallback,
   logout,
+  getMe,
 } from "../controllers/auth.controller.js";
 import passport from "passport";
 import { identifyUser } from "../middlewares/auth.middleware.js";
@@ -58,5 +59,12 @@ authRouter.get(
  * @access  Private
  */
 authRouter.get("/logout", identifyUser, logout);
+
+/**
+ * @route   GET /api/route
+ * @desc    Description of the route
+ * @access  Private
+ */
+authRouter.get("/me", identifyUser, getMe);
 
 export default authRouter;

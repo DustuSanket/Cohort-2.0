@@ -67,3 +67,64 @@ export const newProductValidator = [
 
   validateResult,
 ];
+
+export const updateProductValidator = [
+  body("title")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage("Title cannot be empty"),
+
+  body("description")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage("Description cannot be empty"),
+
+  body("category")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isMongoId()
+    .withMessage("Invalid Category ID"),
+
+  body("inStock")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isInt({ min: 0 })
+    .withMessage("Stock must be a non-negative integer")
+    .toInt(),
+
+  body("sku")
+    .optional({ values: "falsy" })
+    .trim()
+    .isString()
+    .withMessage("SKU must be a string"),
+
+  body("basePrice")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isFloat({ min: 0 })
+    .withMessage("Base price must be a positive number")
+    .toFloat(),
+
+  body("discountedPrice")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isFloat({ min: 0 })
+    .withMessage("Discounted price must be a positive number")
+    .toFloat(),
+
+  body("priceCurrency")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isIn(["USD", "INR", "EUR", "JPY", "GBP"])
+    .withMessage("Invalid currency"),
+
+  body("status")
+    .optional({ values: "undefined" })
+    .if((val) => val !== "")
+    .isIn(["unlisted", "listed"])
+    .withMessage("Invalid product status"),
+
+  validateResult,
+];

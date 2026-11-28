@@ -34,12 +34,15 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
-    const success = await handleLogin(
+    const loggedInUser = await handleLogin(
       formData.identifier.trim(),
       formData.password,
     );
-    if (success) {
-      navigate("/");
+    if (loggedInUser) {
+      navigate(
+        loggedInUser.role === "Seller" ? "/seller/dashboard" : "/",
+        { replace: true },
+      );
     }
   };
 
