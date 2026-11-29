@@ -370,6 +370,18 @@ const Home = () => {
                   )
                 : 0;
               const inStock = product.stock?.inStock ?? 0;
+              const variants = product.variants || [];
+              const uniqueColors = Array.from(
+                new Map(
+                  variants.map((v) => [
+                    (v.color?.name || "Standard").toLowerCase(),
+                    {
+                      name: v.color?.name || "Standard",
+                      hex: v.color?.hex || "#000000",
+                    },
+                  ]),
+                ).values(),
+              );
 
               return (
                 <Link
@@ -413,10 +425,29 @@ const Home = () => {
 
                   {/* Card Metadata */}
                   <div className="flex flex-1 flex-col justify-between p-5 space-y-3">
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A0A0A8]">
-                        {getCategoryLabel(product.category)}
-                      </p>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A0A0A8]">
+                          {getCategoryLabel(product.category)}
+                        </p>
+                        {variants.length > 1 && (
+                          <div className="flex items-center gap-1.5">
+                            <span className="flex items-center gap-1">
+                              {uniqueColors.slice(0, 4).map((clr) => (
+                                <span
+                                  key={clr.name}
+                                  title={clr.name}
+                                  className="h-2.5 w-2.5 rounded-full border border-white/25"
+                                  style={{ backgroundColor: clr.hex }}
+                                />
+                              ))}
+                            </span>
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A0A0A8]">
+                              {variants.length} options
+                            </span>
+                          </div>
+                        )}
+                      </div>
                       <h3 className="text-base font-medium text-[#F3F3F5] line-clamp-1 group-hover:text-[#8EAF20] transition-colors">
                         {product.title}
                       </h3>

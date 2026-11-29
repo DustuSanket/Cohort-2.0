@@ -209,6 +209,15 @@ const SellerInventory = () => {
                   const inStock = item.stock?.inStock ?? 0;
                   const reserved = item.stock?.reserved ?? 0;
                   const thumb = item.images?.[0]?.url;
+                  const variants = item.variants || [];
+                  const uniqueColors = Array.from(
+                    new Map(
+                      variants.map((v) => [
+                        (v.color?.name || "Standard").toLowerCase(),
+                        { name: v.color?.name || "Standard", hex: v.color?.hex || "#000000" },
+                      ]),
+                    ).values(),
+                  );
 
                   return (
                     <tr
@@ -226,14 +235,31 @@ const SellerInventory = () => {
                               />
                             ) : null}
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 space-y-1">
                             <Link
-                              to={`/product/${item.slug || item._id}`}
-                              state={{ fromInventory: true, status: item.status }}
+                              to={`/seller/product/${item.slug || item._id}`}
                               className="font-medium text-[#F3F3F5] hover:text-[#8EAF20] transition-colors line-clamp-1"
                             >
                               {item.title}
                             </Link>
+                            {variants.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A0A0A8]">
+                                <span>
+                                  {variants.length}{" "}
+                                  {variants.length === 1 ? "variant" : "variants"}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  {uniqueColors.map((clr) => (
+                                    <span
+                                      key={clr.name}
+                                      title={clr.name}
+                                      className="h-2.5 w-2.5 rounded-full border border-white/20"
+                                      style={{ backgroundColor: clr.hex }}
+                                    />
+                                  ))}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -279,12 +305,20 @@ const SellerInventory = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <Link
-                          to={`/seller/edit-product/${item.slug || item._id}`}
-                          className="inline-flex rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#F3F3F5] hover:text-[#8EAF20] transition-colors"
-                        >
-                          Edit
-                        </Link>
+                        <div className="inline-flex items-center gap-2">
+                          <Link
+                            to={`/seller/edit-product/${item.slug || item._id}/variants`}
+                            className="inline-flex rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#A0A0A8] hover:text-[#8EAF20] transition-colors"
+                          >
+                            Variants
+                          </Link>
+                          <Link
+                            to={`/seller/edit-product/${item.slug || item._id}`}
+                            className="inline-flex rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#F3F3F5] hover:text-[#8EAF20] transition-colors"
+                          >
+                            Edit
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -306,8 +340,7 @@ const SellerInventory = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <Link
-                        to={`/product/${item.slug || item._id}`}
-                        state={{ fromInventory: true, status: item.status }}
+                        to={`/seller/product/${item.slug || item._id}`}
                         className="text-base font-medium text-[#F3F3F5] hover:text-[#8EAF20]"
                       >
                         {item.title}
@@ -333,14 +366,20 @@ const SellerInventory = () => {
                         currency,
                       )}
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <span className="text-xs text-[#A0A0A8]">
                         Stock:{" "}
                         <strong className="text-[#F3F3F5]">{inStock}</strong>
                       </span>
                       <Link
+                        to={`/seller/edit-product/${item.slug || item._id}/variants`}
+                        className="rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#A0A0A8] hover:text-[#8EAF20]"
+                      >
+                        Variants
+                      </Link>
+                      <Link
                         to={`/seller/edit-product/${item.slug || item._id}`}
-                        className="rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#F3F3F5] hover:text-[#8EAF20]"
+                        className="rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#8EAF20] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#F3F3F5] hover:text-[#8EAF20]"
                       >
                         Edit
                       </Link>

@@ -82,6 +82,13 @@ export async function addProductVariants(req, res) {
         }),
       );
     }
+    const finalSizeLabel = sizeLabel ? sizeLabel.trim().toUpperCase() : "FREE";
+
+    const finalSizeInches =
+      sizeInches !== undefined && sizeInches !== "" ? Number(sizeInches) : 0;
+
+    const finalColorName = colorName ? colorName.trim() : "Standard";
+
     const finalBasePrice =
       basePrice !== undefined ? basePrice : product.price.basePrice;
 
@@ -110,11 +117,11 @@ export async function addProductVariants(req, res) {
     product.variants.push({
       sku,
       size: {
-        label: sizeLabel,
-        inches: sizeInches,
+        label: finalSizeLabel,
+        inches: finalSizeInches,
       },
       color: {
-        name: colorName,
+        name: finalColorName,
         ...(colorHex ? { hex: colorHex } : {}),
       },
       images,
@@ -290,24 +297,43 @@ export async function updateProductVariant(req, res) {
       });
     }
 
+    // 1. Handle empty strings vs undefined cleanly for non-sized items (e.g., mufflers)
     const nextSizeLabel =
-      sizeLabel !== undefined ? sizeLabel.toUpperCase() : variant.size.label;
+      sizeLabel === undefined
+        ? variant.size.label
+        : sizeLabel.trim()
+          ? sizeLabel.trim().toUpperCase()
+          : "FREE";
+
     const nextColorName =
-      colorName !== undefined ? colorName.trim() : variant.color.name;
+      colorName === undefined
+        ? variant.color.name
+        : colorName.trim()
+          ? colorName.trim()
+          : "Standard";
 
     let nextCustomAttrs =
       variant.customAttributes instanceof Map
         ? Object.fromEntries(variant.customAttributes)
         : { ...(variant.customAttributes || {}) };
 
+    // 2. Safely handle object, JSON string, or empty string (to clear attributes)
     if (customAttributes !== undefined) {
-      nextCustomAttrs = Object.entries(customAttributes).reduce(
-        (acc, [k, v]) => {
-          acc[k.trim().toLowerCase()] = String(v).trim();
+      if (customAttributes === "" || customAttributes === null) {
+        nextCustomAttrs = {};
+      } else {
+        const parsedAttrs =
+          typeof customAttributes === "string"
+            ? JSON.parse(customAttributes)
+            : customAttributes;
+
+        nextCustomAttrs = Object.entries(parsedAttrs).reduce((acc, [k, v]) => {
+          if (k.trim() && String(v).trim()) {
+            acc[k.trim().toLowerCase()] = String(v).trim();
+          }
           return acc;
-        },
-        {},
-      );
+        }, {});
+      }
     }
 
     const incomingSignature = normalizeAttrs(nextCustomAttrs);
@@ -328,14 +354,20 @@ export async function updateProductVariant(req, res) {
       });
     }
 
-    if (sku !== undefined && sku !== "") variant.sku = sku;
+    if (sku !== undefined && sku.trim() !== "") variant.sku = sku.trim();
     variant.size.label = nextSizeLabel;
-    if (sizeInches !== undefined && sizeInches !== "") {
-      variant.size.inches = Number(sizeInches);
+
+    // 3. Reset inches to 0 if cleared or if sizeLabel is switched to "FREE"
+    if (sizeInches !== undefined) {
+      variant.size.inches =
+        sizeInches === "" || nextSizeLabel === "FREE" ? 0 : Number(sizeInches);
+    } else if (nextSizeLabel === "FREE") {
+      variant.size.inches = 0;
     }
+
     variant.color.name = nextColorName;
-    if (colorHex !== undefined && colorHex !== "") {
-      variant.color.hex = colorHex;
+    if (colorHex !== undefined && colorHex.trim() !== "") {
+      variant.color.hex = colorHex.trim();
     }
     if (customAttributes !== undefined) {
       variant.customAttributes = nextCustomAttrs;
@@ -427,6 +459,13 @@ export async function updateProductVariant(req, res) {
           .filter((img) => img?.fileId)
           .map((img) => deleteFile(img.fileId)),
       );
+    }
+
+    if (err instanceof SyntaxError) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid JSON format in customAttributes or removedImageIds",
+      });
     }
 
     if (err.code === 11000) {

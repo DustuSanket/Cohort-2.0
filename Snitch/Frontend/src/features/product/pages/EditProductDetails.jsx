@@ -501,12 +501,20 @@ const EditProductDetails = () => {
     <SellerShell
       title="Edit Product"
       action={
-        <Link
-          to="/seller/inventory"
-          className="rounded border border-[#222226] bg-[#121215] hover:border-[#F3F3F5]/30 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F3F5] transition-colors"
-        >
-          Back to Inventory
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={`/seller/edit-product/${slug}/variants`}
+            className="rounded bg-[#8EAF20] hover:bg-[#A1C625] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors"
+          >
+            + Add / Manage Variants
+          </Link>
+          <Link
+            to="/seller/inventory"
+            className="rounded border border-[#222226] bg-[#121215] hover:border-[#F3F3F5]/30 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F3F5] transition-colors"
+          >
+            Back to Inventory
+          </Link>
+        </div>
       }
     >
       {loading && !product ? (

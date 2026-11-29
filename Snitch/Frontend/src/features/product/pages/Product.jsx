@@ -11,24 +11,34 @@ import {
 } from "../utils/formatPrice.js";
 import { getOptimizedImageUrl } from "../utils/imageOptimization.js";
 
+function formatSizeText(size) {
+  const label = size?.label || "FREE";
+  const inches = Number(size?.inches || 0);
+  return inches > 0 ? `${label} (${inches})` : label;
+}
+
 /**
  * Product Detail page resolved via `:slug`.
- * Features a vertical left thumbnail rail on desktop, back button, clickable
- * category link, discount percentage badge, low-stock indicator (<= 15), and
- * formatted bullet/bold description.
+ * Supports variant color/size selection (deduplicated colors, conditional size
+ * selector, `M (38)` vs `FREE` formatting), Add to Cart & Buy Now buttons, and
+ * formatted description + customAttributes below the action buttons.
  */
 const Product = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { fromInventory, status: linkStatus } = location.state || {};
+
   const { handleGetProductDetails } = useProduct();
   const { selectedProduct, loading, error } = useSelector(
     (state) => state.product,
   );
 
   const [selectedImage, setSelectedImage] = useState({ slug, index: 0 });
-  const activeImageIndex = selectedImage.slug === slug ? selectedImage.index : 0;
+  const [selectedVariantState, setSelectedVariantState] = useState({
+    slug,
+    variantId: null,
+  });
 
   useEffect(() => {
     if (slug) {
@@ -42,17 +52,114 @@ const Product = () => {
     [selectedProduct],
   );
 
+  const variants = useMemo(() => product?.variants || [], [product]);
+
+  const activeVariant = useMemo(() => {
+    if (variants.length === 0) return null;
+    if (selectedVariantState.slug === slug && selectedVariantState.variantId) {
+      const found = variants.find(
+        (v) => v._id === selectedVariantState.variantId,
+      );
+      if (found) return found;
+    }
+    return variants[0];
+  }, [variants, selectedVariantState, slug]);
+
+  // Deduplicate colors so 3 sizes in White show 1 White swatch
+  const uniqueColors = useMemo(() => {
+    const map = new Map();
+    variants.forEach((v) => {
+      const name = v.color?.name || "Standard";
+      const hex = v.color?.hex || "#000000";
+      const key = `${name.toLowerCase()}::${hex.toLowerCase()}`;
+      if (!map.has(key)) {
+        map.set(key, { key, name, hex });
+      }
+    });
+    return Array.from(map.values());
+  }, [variants]);
+
+  const activeColorKey = activeVariant
+    ? `${(activeVariant.color?.name || "Standard").toLowerCase()}::${(
+        activeVariant.color?.hex || "#000000"
+      ).toLowerCase()}`
+    : null;
+
+  // Sizes available for the currently selected color
+  const sizesForActiveColor = useMemo(() => {
+    if (!activeColorKey) return [];
+    const seen = new Set();
+    const list = [];
+    variants.forEach((v) => {
+      const key = `${(v.color?.name || "Standard").toLowerCase()}::${(
+        v.color?.hex || "#000000"
+      ).toLowerCase()}`;
+      if (key === activeColorKey) {
+        const sizeKey = `${v.size?.label || "FREE"}::${v.size?.inches || 0}`;
+        if (!seen.has(sizeKey)) {
+          seen.add(sizeKey);
+          list.push({
+            variantId: v._id,
+            label: v.size?.label || "FREE",
+            inches: v.size?.inches || 0,
+            inStock: v.stock?.inStock ?? 0,
+          });
+        }
+      }
+    });
+    return list;
+  }, [variants, activeColorKey]);
+
+  const hideSizeSelector =
+    variants.length === 0 ||
+    (variants.length === 1 &&
+      (variants[0]?.size?.label || "FREE").toUpperCase() === "FREE");
+
+  const hideColorSelector =
+    variants.length === 0 ||
+    (uniqueColors.length === 1 &&
+      uniqueColors[0].name.toLowerCase() === "standard");
+
+  const handleSelectColor = (colorKey) => {
+    const activeSizeLabel = activeVariant?.size?.label;
+    const matching = variants.filter((v) => {
+      const key = `${(v.color?.name || "Standard").toLowerCase()}::${(
+        v.color?.hex || "#000000"
+      ).toLowerCase()}`;
+      return key === colorKey;
+    });
+    const sameSize = matching.find((v) => v.size?.label === activeSizeLabel);
+    const next = sameSize || matching[0];
+    if (next) {
+      setSelectedVariantState({ slug, variantId: next._id });
+      setSelectedImage({ slug, index: 0 });
+    }
+  };
+
+  const handleSelectSize = (variantId) => {
+    setSelectedVariantState({ slug, variantId });
+    setSelectedImage({ slug, index: 0 });
+  };
+
   const errorMessage =
     typeof error === "string"
       ? error
-      : error?.message || error?.error || null;
+      : error?.message || error?.error || error?.errors?.[0]?.msg || null;
 
-  const images = product?.images || [];
+  const images =
+    activeVariant?.images?.length > 0
+      ? activeVariant.images
+      : product?.images || [];
+  const activeImageIndex =
+    selectedImage.slug === slug && selectedImage.index < images.length
+      ? selectedImage.index
+      : 0;
   const activeImage = images[activeImageIndex]?.url || images[0]?.url;
 
-  const currency = product?.price?.currency || "INR";
-  const basePrice = product?.price?.basePrice;
-  const discountedPrice = product?.price?.discountedPrice;
+  const activePrice = activeVariant?.price || product?.price || {};
+  const currency = activePrice.currency || "INR";
+  const basePrice = activePrice.basePrice;
+  const discountedPrice = activePrice.discountedPrice;
   const hasDiscount =
     basePrice !== undefined &&
     discountedPrice !== undefined &&
@@ -64,12 +171,18 @@ const Product = () => {
       )
     : 0;
 
-  const inStock = product?.stock?.inStock ?? 0;
+  const inStock = activeVariant
+    ? activeVariant.stock?.inStock ?? 0
+    : product?.stock?.inStock ?? 0;
   const showLowStock = inStock > 0 && inStock <= 15;
   const isOutOfStock = inStock === 0;
 
-  const categoryName = getCategoryLabel(product?.category);
+  const displaySku = activeVariant?.sku || product?.sku;
+  const customAttrEntries = Object.entries(
+    activeVariant?.customAttributes || {},
+  );
 
+  const categoryName = getCategoryLabel(product?.category);
   const isUnlistedError =
     linkStatus === "unlisted" ||
     product?.status === "unlisted" ||
@@ -133,7 +246,7 @@ const Product = () => {
           </nav>
         </div>
 
-        {errorMessage && (
+        {errorMessage && !isUnlistedError && (
           <div
             role="alert"
             className="mb-10 rounded border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
@@ -142,7 +255,7 @@ const Product = () => {
           </div>
         )}
 
-        {loading ? (
+        {loading && !product ? (
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 animate-pulse">
             <div className="lg:col-span-7 aspect-[3/4] rounded border border-[#222226] bg-[#121215]" />
             <div className="lg:col-span-5 space-y-6 py-4">
@@ -224,9 +337,10 @@ const Product = () => {
               </div>
             </div>
 
-            {/* Right: Product Info */}
-            <div className="lg:col-span-5 flex flex-col justify-start space-y-8 lg:sticky lg:top-24 lg:self-start">
-              <div className="space-y-3 border-b border-[#222226] pb-8">
+            {/* Right: Product Info, Attributes, Actions, then Description */}
+            <div className="lg:col-span-5 flex flex-col justify-start space-y-7 lg:sticky lg:top-24 lg:self-start">
+              {/* Header & Pricing */}
+              <div className="space-y-3 border-b border-[#222226] pb-7">
                 <div className="flex items-center justify-between gap-4">
                   <Link
                     to={`/?category=${encodeURIComponent(categoryName)}`}
@@ -235,9 +349,9 @@ const Product = () => {
                     <span>{categoryName}</span>
                   </Link>
 
-                  {product.sku && (
+                  {displaySku && (
                     <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A0A0A8]">
-                      SKU: {product.sku}
+                      SKU: {displaySku}
                     </span>
                   )}
                 </div>
@@ -269,7 +383,7 @@ const Product = () => {
                 </div>
               </div>
 
-              {/* Stock Left Field — Shown only when <= 15 products left (or Out of Stock) */}
+              {/* Stock Left Indicator — Shown only when <= 15 or 0 */}
               {showLowStock && (
                 <div className="flex items-center gap-2.5 rounded border border-[#8EAF20]/40 bg-[#8EAF20]/10 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#8EAF20]">
                   <span className="h-2 w-2 rounded-full bg-[#8EAF20]" />
@@ -283,23 +397,123 @@ const Product = () => {
                 </div>
               )}
 
-              {/* Formatted Description */}
-              <div className="space-y-3">
+              {/* Variant Attributes: Color */}
+              {!hideColorSelector && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    <span className="text-[#A0A0A8]">Color</span>
+                    <span className="text-[#F3F3F5]">
+                      {activeVariant?.color?.name || "Standard"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {uniqueColors.map((clr) => {
+                      const isSelected = clr.key === activeColorKey;
+                      return (
+                        <button
+                          key={clr.key}
+                          type="button"
+                          onClick={() => handleSelectColor(clr.key)}
+                          title={clr.name}
+                          className={`inline-flex items-center gap-2 rounded border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                            isSelected
+                              ? "border-[#8EAF20] bg-[#8EAF20]/10 text-[#F3F3F5]"
+                              : "border-[#222226] bg-[#121215] text-[#A0A0A8] hover:border-[#F3F3F5]/30"
+                          }`}
+                        >
+                          <span
+                            className="h-3.5 w-3.5 rounded-full border border-white/20"
+                            style={{ backgroundColor: clr.hex }}
+                          />
+                          <span>{clr.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Variant Attributes: Size (hidden when FREE & single variant) */}
+              {!hideSizeSelector && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    <span className="text-[#A0A0A8]">Size</span>
+                    <span className="text-[#F3F3F5]">
+                      {formatSizeText(activeVariant?.size)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {sizesForActiveColor.map((sz) => {
+                      const isSelected = activeVariant?._id === sz.variantId;
+                      return (
+                        <button
+                          key={sz.variantId}
+                          type="button"
+                          onClick={() => handleSelectSize(sz.variantId)}
+                          className={`rounded border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                            isSelected
+                              ? "border-[#8EAF20] bg-[#8EAF20] text-[#0B0B0C]"
+                              : sz.inStock === 0
+                                ? "border-[#222226] bg-[#121215] text-[#A0A0A8]/50 line-through"
+                                : "border-[#222226] bg-[#121215] text-[#F3F3F5] hover:border-[#8EAF20]/60"
+                          }`}
+                        >
+                          {formatSizeText(sz)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Add to Cart & Buy Now */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={isOutOfStock}
+                  className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
+                >
+                  {isOutOfStock ? "Unavailable" : "Add to Cart"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isOutOfStock}
+                  className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
+                >
+                  Buy Now
+                </button>
+              </div>
+
+              {/* Custom Attributes */}
+              {customAttrEntries.length > 0 && (
+                <div className="border-t border-[#222226] pt-6 space-y-3">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A0A0A8]">
+                    Specifications
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    {customAttrEntries.map(([k, v]) => (
+                      <div
+                        key={k}
+                        className="rounded border border-[#222226] bg-[#121215] px-3.5 py-2.5"
+                      >
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A0A0A8]">
+                          {k}
+                        </p>
+                        <p className="text-sm font-medium text-[#F3F3F5] mt-0.5">
+                          {v}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Description (Below Attributes & Action Buttons) */}
+              <div className="border-t border-[#222226] pt-6 space-y-3">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A0A0A8]">
                   Details
                 </h2>
                 <RichDescription text={product.description} />
-              </div>
-
-              {/* Actions */}
-              <div className="space-y-3 pt-2">
-                <button
-                  type="button"
-                  disabled={isOutOfStock}
-                  className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
-                >
-                  {isOutOfStock ? "Currently Unavailable" : "Add to Bag"}
-                </button>
               </div>
             </div>
           </div>

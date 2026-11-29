@@ -12,21 +12,21 @@ const variantSchema = new mongoose.Schema({
   size: {
     label: {
       type: String,
-      required: true,
       uppercase: true,
       trim: true,
+      default: "FREE",
     },
     inches: {
       type: Number,
-      required: true,
-      min: 1,
+      min: 0,
+      default: 0,
     },
   },
   color: {
     name: {
       type: String,
-      required: true,
       trim: true,
+      default: "Standard",
     },
     hex: {
       type: String,

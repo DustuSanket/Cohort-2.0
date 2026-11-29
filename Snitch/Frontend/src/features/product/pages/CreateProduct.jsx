@@ -6,6 +6,7 @@ import { useCategory } from "../../category/hooks/useCategory.js";
 import SellerShell from "../components/SellerShell.jsx";
 import DraggableImageGrid from "../components/DraggableImageGrid.jsx";
 import DescriptionEditor from "../components/DescriptionEditor.jsx";
+import CustomAttributesEditor from "../components/CustomAttributesEditor.jsx";
 import { extractCategoryList } from "../../category/utils/categoryHelpers.js";
 
 const DEFAULT_CATEGORIES = [
@@ -17,6 +18,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY"];
+const SIZE_PRESETS = ["FREE", "XS", "S", "M", "L", "XL", "XXL"];
 const DRAFT_STORAGE_KEY = "snitch_create_product_draft";
 
 function extractExactError(err) {
@@ -67,6 +69,12 @@ const CreateProduct = () => {
     priceCurrency: initialDraft?.priceCurrency || "INR",
     inStock: initialDraft?.inStock || "0",
     status: initialDraft?.status || "unlisted",
+    sizeLabel: initialDraft?.sizeLabel || "FREE",
+    sizeInches: initialDraft?.sizeInches || "0",
+    colorName: initialDraft?.colorName || "Standard",
+    colorHex: initialDraft?.colorHex || "#000000",
+    variantSku: initialDraft?.variantSku || "",
+    customAttributes: initialDraft?.customAttributes || {},
   }));
 
   useEffect(() => {
@@ -132,6 +140,12 @@ const CreateProduct = () => {
             priceCurrency: formData.priceCurrency,
             inStock: formData.inStock,
             status: formData.status,
+            sizeLabel: formData.sizeLabel,
+            sizeInches: formData.sizeInches,
+            colorName: formData.colorName,
+            colorHex: formData.colorHex,
+            variantSku: formData.variantSku,
+            customAttributes: formData.customAttributes,
             step,
           }),
         );
@@ -190,6 +204,17 @@ const CreateProduct = () => {
     payload.append("priceCurrency", formData.priceCurrency);
     payload.append("inStock", formData.inStock);
     payload.append("status", formData.status);
+    payload.append("sizeLabel", (formData.sizeLabel || "FREE").trim().toUpperCase());
+    payload.append("sizeInches", formData.sizeInches || "0");
+    payload.append("colorName", (formData.colorName || "Standard").trim());
+    payload.append("colorHex", formData.colorHex || "#000000");
+    if (formData.variantSku.trim()) {
+      payload.append("variantSku", formData.variantSku.trim().toUpperCase());
+    }
+    payload.append(
+      "customAttributes",
+      JSON.stringify(formData.customAttributes || {}),
+    );
 
     formData.images.forEach((img) => {
       if (img.file) {
@@ -478,6 +503,137 @@ const CreateProduct = () => {
                     <option value="listed">Listed (Live on Storefront)</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Default Variant Attributes */}
+              <div className="space-y-6 border-t border-[#222226] pt-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8EAF20]">
+                  Default Variant Attributes
+                </p>
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="colorName"
+                      className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8]"
+                    >
+                      Color Name
+                    </label>
+                    <input
+                      id="colorName"
+                      name="colorName"
+                      type="text"
+                      value={formData.colorName}
+                      onChange={handleChange}
+                      placeholder="Standard"
+                      className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3.5 text-sm text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="colorHex"
+                      className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8]"
+                    >
+                      Color Hex
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="color"
+                        aria-label="Pick color"
+                        value={formData.colorHex}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            colorHex: e.target.value,
+                          }))
+                        }
+                        className="h-12 w-12 shrink-0 rounded border border-[#222226] bg-[#0B0B0C] p-1 cursor-pointer"
+                      />
+                      <input
+                        id="colorHex"
+                        name="colorHex"
+                        type="text"
+                        value={formData.colorHex}
+                        onChange={handleChange}
+                        className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3.5 text-sm font-mono text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="sizeLabel"
+                      className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8]"
+                    >
+                      Size Label
+                    </label>
+                    <input
+                      id="sizeLabel"
+                      name="sizeLabel"
+                      type="text"
+                      list="create-size-presets"
+                      value={formData.sizeLabel}
+                      onChange={handleChange}
+                      placeholder="FREE, S, M, L..."
+                      className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3.5 text-sm uppercase text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none"
+                    />
+                    <datalist id="create-size-presets">
+                      {SIZE_PRESETS.map((sz) => (
+                        <option key={sz} value={sz} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="sizeInches"
+                      className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8]"
+                    >
+                      Size (Inches)
+                    </label>
+                    <input
+                      id="sizeInches"
+                      name="sizeInches"
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={formData.sizeInches}
+                      onChange={handleChange}
+                      className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3.5 text-sm text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="variantSku"
+                      className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8]"
+                    >
+                      Variant SKU
+                    </label>
+                    <input
+                      id="variantSku"
+                      name="variantSku"
+                      type="text"
+                      value={formData.variantSku}
+                      onChange={handleChange}
+                      placeholder="Auto if empty"
+                      className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3.5 text-sm uppercase text-[#F3F3F5] placeholder:text-[#A0A0A8]/45 focus:border-[#8EAF20] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <CustomAttributesEditor
+                  attributes={formData.customAttributes}
+                  onChange={(nextAttrs) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      customAttributes: nextAttrs,
+                    }))
+                  }
+                />
               </div>
 
               {/* Navigation & Submit */}

@@ -45,6 +45,13 @@ export async function createProduct(req, res) {
       ),
     );
 
+    const finalSizeLabel = sizeLabel ? sizeLabel.trim().toUpperCase() : "FREE";
+
+    const finalSizeInches =
+      sizeInches !== undefined && sizeInches !== "" ? Number(sizeInches) : 0;
+
+    const finalColorName = colorName ? colorName.trim() : "Standard";
+
     const finalDiscountedPrice =
       discountedPrice !== undefined && discountedPrice !== ""
         ? discountedPrice

@@ -9,6 +9,8 @@ import SellerDashboard from "../features/product/pages/SellerDashboard.jsx";
 import SellerInventory from "../features/product/pages/SellerInventory.jsx";
 import CreateProduct from "../features/product/pages/CreateProduct.jsx";
 import EditProductDetails from "../features/product/pages/EditProductDetails.jsx";
+import SellerEditProductVariants from "../features/product/pages/SellerEditProductVariants.jsx";
+import ProductPreview from "../features/product/pages/ProductPreview.jsx";
 import ViewAllCategories from "../features/category/pages/ViewAllCategories.jsx";
 import SellerCategories from "../features/category/pages/SellerCategories.jsx";
 import CreateCategory from "../features/category/pages/CreateCategory.jsx";
@@ -67,10 +69,26 @@ export const routes = createBrowserRouter([
         ),
       },
       {
+        path: "/seller/product/:slug",
+        element: (
+          <Protected role="Seller">
+            <ProductPreview />
+          </Protected>
+        ),
+      },
+      {
         path: "/seller/edit-product/:slug",
         element: (
           <Protected role="Seller">
             <EditProductDetails />
+          </Protected>
+        ),
+      },
+      {
+        path: "/seller/edit-product/:slug/variants",
+        element: (
+          <Protected role="Seller">
+            <SellerEditProductVariants />
           </Protected>
         ),
       },

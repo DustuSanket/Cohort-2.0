@@ -10,24 +10,18 @@ function validateResult(req, res, next) {
 
 const variantAttributeRules = [
   body("sizeLabel")
+    .optional({ values: "falsy" })
     .trim()
-    .notEmpty()
-    .withMessage("Size label (e.g., XS, S, M, L, XL) is required")
     .isString()
     .toUpperCase(),
 
   body("sizeInches")
-    .notEmpty()
-    .withMessage("Size in inches (e.g., 36, 38) is required")
-    .isFloat({ min: 1 })
-    .withMessage("Size in inches must be a positive number")
+    .optional({ values: "falsy" })
+    .isFloat({ min: 0 })
+    .withMessage("Size in inches must be 0 or greater")
     .toFloat(),
 
-  body("colorName")
-    .trim()
-    .notEmpty()
-    .withMessage("Color name is required")
-    .isString(),
+  body("colorName").optional({ values: "falsy" }).trim().isString(),
 
   body("colorHex")
     .optional({ values: "falsy" })
@@ -200,9 +194,8 @@ export const addVariantValidator = [
 
   body("sizeInches")
     .notEmpty()
-    .withMessage("Size in inches (e.g., 36, 38) is required")
-    .isFloat({ min: 1 })
-    .withMessage("Size in inches must be a positive number")
+    .isFloat({ min: 0 })
+    .withMessage("Size in inches must be 0 or greater")
     .toFloat(),
 
   body("colorName")
