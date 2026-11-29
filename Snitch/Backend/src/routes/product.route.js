@@ -1,6 +1,6 @@
 import { Router } from "express";
-import multer from "multer";
 import { identifySeller } from "../middlewares/auth.middleware.js";
+import { upload } from "../middlewares/upload.middleware.js";
 import {
   createProduct,
   getSellerInventory,
@@ -10,17 +10,11 @@ import {
   updateProductDetails,
   getSellerProductDetails,
 } from "../controllers/product.controller.js";
+
 import {
   newProductValidator,
   updateProductValidator,
 } from "../validators/product.validator.js";
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 5 * 1024 * 1024, //5 MB,
-  },
-});
 
 const productRouter = Router();
 
@@ -38,9 +32,9 @@ productRouter.post(
 );
 
 /**
- * @route   PATCH /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route PATCH /api/products/update/:slug
+ * @desc Update a seller-owned product and optionally replace its images.
+ * @access Private (Seller)
  */
 productRouter.patch(
   "/update/:slug",
@@ -51,9 +45,9 @@ productRouter.patch(
 );
 
 /**
- * @route   DELETE /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route DELETE /api/products/remove/:slug
+ * @desc Remove a seller-owned product.
+ * @access Private (Seller)
  */
 productRouter.delete("/remove/:slug", identifySeller, removeProduct);
 
@@ -72,9 +66,9 @@ productRouter.get("/", getAllProducts);
 productRouter.get("/inventory", identifySeller, getSellerInventory);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route GET /api/products/inventory/:slug
+ * @desc Fetch details for one seller-owned product.
+ * @access Private (Seller)
  */
 productRouter.get("/inventory/:slug", identifySeller, getSellerProductDetails);
 

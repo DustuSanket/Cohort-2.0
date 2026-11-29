@@ -4,6 +4,7 @@ import { config } from "./../config/config.js";
 import redis from "../config/cache.js";
 
 async function sendTokenResponse(user, res, message) {
+  // Issue a seven-day JWT and return the authenticated user as a cookie-backed response.
   const token = jwt.sign(
     {
       id: user._id,
@@ -29,9 +30,9 @@ async function sendTokenResponse(user, res, message) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Register a new buyer or seller account and set the authentication cookie.
+ * @route POST /api/auth/register
+ * @access Public
  */
 export async function register(req, res) {
   const { name, email, contact, password, isSeller } = req.body;
@@ -66,9 +67,9 @@ export async function register(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Authenticate a user by email or contact number and set the authentication cookie.
+ * @route POST /api/auth/login
+ * @access Public
  */
 export async function login(req, res) {
   const { identifier, password } = req.body;
@@ -106,9 +107,9 @@ export async function login(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Complete Google OAuth login or create a user from the Google profile, then redirect to the frontend.
+ * @route GET /api/auth/google/callback
+ * @access Public
  */
 export async function googleCallback(req, res) {
   try {
@@ -143,9 +144,9 @@ export async function googleCallback(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Revoke the current session token and clear the authentication cookie.
+ * @route GET /api/auth/logout
+ * @access Private
  */
 export async function logout(req, res) {
   try {
@@ -165,9 +166,9 @@ export async function logout(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Return the authenticated user attached to the request.
+ * @route GET /api/auth/me
+ * @access Private
  */
 export async function getMe(req, res) {
   try {

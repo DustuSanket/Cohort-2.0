@@ -3,9 +3,9 @@ import productModel from "../models/product.model.js";
 import slugify from "slugify";
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Create a category for the authenticated seller, or return an existing matching category.
+ * @route POST /api/category/new
+ * @access Private (Seller)
  */
 export async function createNewCategory(req, res) {
   const { title, parentCategory } = req.body;
@@ -47,9 +47,9 @@ export async function createNewCategory(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Transfer the authenticated seller's products from one category to another.
+ * @route PATCH /api/category/transfer-products
+ * @access Private (Seller)
  */
 export async function transferCategoryProducts(req, res) {
   const { fromCategory, toCategory } = req.body;
@@ -103,9 +103,9 @@ export async function transferCategoryProducts(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch categories created by the authenticated seller.
+ * @route GET /api/category/my-categories
+ * @access Private (Seller)
  */
 export async function getSellerCategories(req, res) {
   const seller = req.user;
@@ -133,9 +133,9 @@ export async function getSellerCategories(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch all categories sorted by title.
+ * @route GET /api/category
+ * @access Public
  */
 export async function getAllCategories(req, res) {
   try {

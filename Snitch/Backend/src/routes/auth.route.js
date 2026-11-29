@@ -16,23 +16,23 @@ import { identifyUser } from "../middlewares/auth.middleware.js";
 const authRouter = Router();
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route POST /api/auth/register
+ * @desc Register a buyer or seller and return an authenticated session.
+ * @access Public
  */
 authRouter.post("/register", registerValidator, register);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route POST /api/auth/login
+ * @desc Authenticate a user with email/contact and password.
+ * @access Public
  */
 authRouter.post("/login", loginValidator, login);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route GET /api/auth/google
+ * @desc Start Google OAuth authentication with profile and email scopes.
+ * @access Public
  */
 authRouter.get(
   "/google",
@@ -40,9 +40,9 @@ authRouter.get(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route GET /api/auth/google/callback
+ * @desc Complete Google OAuth and redirect to the frontend.
+ * @access Public
  */
 authRouter.get(
   "/google/callback",
@@ -54,16 +54,16 @@ authRouter.get(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route GET /api/auth/logout
+ * @desc Revoke the current authentication token and clear the cookie.
+ * @access Private
  */
 authRouter.get("/logout", identifyUser, logout);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
+ * @route GET /api/auth/me
+ * @desc Return the currently authenticated user.
+ * @access Private
  */
 authRouter.get("/me", identifyUser, getMe);
 

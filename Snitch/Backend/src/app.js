@@ -8,6 +8,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import authRouter from "./routes/auth.route.js";
 import productRouter from "./routes/product.route.js";
 import categoryRouter from "./routes/category.route.js";
+import variantRouter from "./routes/variant.product.route.js";
 
 const app = express();
 
@@ -39,6 +40,8 @@ passport.use(
 // ROUTES:---
 
 app.use("/api/auth", authRouter);
+
+app.use("/api/products/variants", variantRouter);
 
 app.use("/api/products", productRouter);
 

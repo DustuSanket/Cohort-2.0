@@ -46,7 +46,7 @@ categoryRouter.get("/my-categories", identifySeller, getSellerCategories);
 
 /**
  * @route   GET /api/category/
- * @desc    Any user can see all the categories create
+ * @desc    Any user can see all categories
  * @access  Public
  */
 categoryRouter.get("/", getAllCategories);

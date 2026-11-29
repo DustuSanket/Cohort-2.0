@@ -2,9 +2,9 @@ import { uploadFile, deleteFile } from "../services/storage.service.js";
 import productModel from "./../models/product.model.js";
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Upload product images and create a product with one initial variant.
+ * @route POST /api/products/new
+ * @access Private (Seller)
  */
 export async function createProduct(req, res) {
   const {
@@ -12,11 +12,17 @@ export async function createProduct(req, res) {
     description,
     category,
     sku,
+    variantSku,
     basePrice,
     discountedPrice,
     priceCurrency,
     inStock,
     status,
+    sizeLabel,
+    sizeInches,
+    colorName,
+    colorHex,
+    customAttributes = {},
   } = req.body;
 
   const seller = req.user;
@@ -44,6 +50,17 @@ export async function createProduct(req, res) {
         ? discountedPrice
         : basePrice;
 
+    const currency = priceCurrency || "INR";
+    const stockCount = inStock ?? 0;
+
+    const sanitizedCustomAttrs = Object.entries(customAttributes).reduce(
+      (acc, [k, v]) => {
+        acc[k.trim().toLowerCase()] = v.trim();
+        return acc;
+      },
+      {},
+    );
+
     const product = await productModel.create({
       title,
       description,
@@ -53,13 +70,37 @@ export async function createProduct(req, res) {
       price: {
         basePrice,
         discountedPrice: finalDiscountedPrice,
-        currency: priceCurrency || "INR",
+        currency,
       },
       images,
       stock: {
-        inStock: inStock ?? 0,
+        inStock: stockCount,
         reserved: 0,
       },
+      variants: [
+        {
+          sku: variantSku,
+          size: {
+            label: sizeLabel,
+            inches: sizeInches,
+          },
+          color: {
+            name: colorName,
+            ...(colorHex ? { hex: colorHex } : {}),
+          },
+          customAttributes: sanitizedCustomAttrs,
+          images,
+          price: {
+            basePrice,
+            discountedPrice: finalDiscountedPrice,
+            currency,
+          },
+          stock: {
+            inStock: stockCount,
+            reserved: 0,
+          },
+        },
+      ],
       status: status || "unlisted",
     });
 
@@ -79,7 +120,7 @@ export async function createProduct(req, res) {
 
     if (error.code === 11000) {
       return res.status(409).json({
-        message: "A product with this SKU already exists",
+        message: "A product or variant with this SKU already exists",
         success: false,
       });
     }
@@ -93,9 +134,9 @@ export async function createProduct(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Delete a seller-owned product and its unreferenced storage assets.
+ * @route DELETE /api/products/remove/:slug
+ * @access Private (Seller)
  */
 export async function removeProduct(req, res) {
   const { slug } = req.params;
@@ -114,20 +155,33 @@ export async function removeProduct(req, res) {
       });
     }
 
-    if (product.stock?.reserved > 0) {
+    const totalReserved = Math.max(
+      product.stock?.reserved || 0,
+      (product.variants || []).reduce(
+        (sum, v) => sum + (v.stock?.reserved || 0),
+        0,
+      ),
+    );
+
+    if (totalReserved > 0) {
       return res.status(409).json({
         success: false,
-        message: `Cannot delete product while ${product.stock.reserved} unit(s) are reserved. Set status to "unlisted" instead.`,
+        message: `Cannot delete product while ${totalReserved} unit(s) are reserved. Set status to "unlisted" instead.`,
       });
     }
 
+    const allFileIds = new Set([
+      ...(product.images || []).map((img) => img?.fileId).filter(Boolean),
+      ...(product.variants || []).flatMap((v) =>
+        (v.images || []).map((img) => img?.fileId).filter(Boolean),
+      ),
+    ]);
+
     await product.deleteOne();
 
-    if (product.images?.length > 0) {
+    if (allFileIds.size > 0) {
       await Promise.allSettled(
-        product.images
-          .filter((img) => img?.fileId)
-          .map((img) => deleteFile(img.fileId)),
+        [...allFileIds].map((fileId) => deleteFile(fileId)),
       );
     }
 
@@ -146,11 +200,10 @@ export async function removeProduct(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Update details, pricing, stock, status, and images for a seller-owned product.
+ * @route PATCH /api/products/update/:slug
+ * @access Private (Seller)
  */
-
 export async function updateProductDetails(req, res) {
   const { slug } = req.params;
   const seller = req.user;
@@ -164,7 +217,7 @@ export async function updateProductDetails(req, res) {
     priceCurrency,
     inStock,
     status,
-    removedImageIds, // Optional: array or JSON string of fileIds to delete
+    removedImageIds,
   } = req.body;
 
   let newlyUploadedImages = [];
@@ -212,6 +265,12 @@ export async function updateProductDetails(req, res) {
     product.price.discountedPrice = nextDiscountedPrice;
     if (priceCurrency !== undefined && priceCurrency !== "") {
       product.price.currency = priceCurrency;
+
+      if (Array.isArray(product.variants)) {
+        product.variants.forEach((v) => {
+          v.price.currency = priceCurrency;
+        });
+      }
     }
 
     if (inStock !== undefined && inStock !== "") {
@@ -253,7 +312,21 @@ export async function updateProductDetails(req, res) {
     await product.save();
 
     if (idsToRemove.length > 0) {
-      await Promise.allSettled(idsToRemove.map((fileId) => deleteFile(fileId)));
+      const stillUsedByVariants = new Set(
+        (product.variants || []).flatMap((v) =>
+          v.images.map((img) => img.fileId),
+        ),
+      );
+
+      const safeToDeleteIds = idsToRemove.filter(
+        (fileId) => !stillUsedByVariants.has(fileId),
+      );
+
+      if (safeToDeleteIds.length > 0) {
+        await Promise.allSettled(
+          safeToDeleteIds.map((fileId) => deleteFile(fileId)),
+        );
+      }
     }
 
     return res.status(200).json({
@@ -286,9 +359,9 @@ export async function updateProductDetails(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch inventory for the authenticated seller.
+ * @route GET /api/products/inventory
+ * @access Private (Seller)
  */
 export async function getSellerInventory(req, res) {
   try {
@@ -318,9 +391,9 @@ export async function getSellerInventory(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch all publicly listed products.
+ * @route GET /api/products
+ * @access Public
  */
 export async function getAllProducts(req, res) {
   try {
@@ -348,9 +421,9 @@ export async function getAllProducts(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch public details for one listed product.
+ * @route GET /api/products/:slug
+ * @access Public
  */
 export async function getProductDetails(req, res) {
   try {
@@ -385,9 +458,9 @@ export async function getProductDetails(req, res) {
 }
 
 /**
- * @desc    Controller description
- * @route   GET /api/
- * @access  Private
+ * @desc Fetch one seller-owned product for inventory management.
+ * @route GET /api/products/inventory/:slug
+ * @access Private (Seller)
  */
 export async function getSellerProductDetails(req, res) {
   try {
