@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import slugify from "slugify";
 import crypto from "crypto";
+import priceSchema from "./price.schema.js";
 
 const variantSchema = new mongoose.Schema({
   sku: {
@@ -52,21 +53,8 @@ const variantSchema = new mongoose.Schema({
     },
   ],
   price: {
-    basePrice: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-    discountedPrice: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-    currency: {
-      type: String,
-      enum: ["USD", "INR", "EUR", "JPY", "GBP"],
-      default: "INR",
-    },
+    type: priceSchema,
+    required: true,
   },
   stock: {
     inStock: {
@@ -120,21 +108,8 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
     price: {
-      basePrice: {
-        type: Number,
-        required: true,
-        min: 0,
-      },
-      discountedPrice: {
-        type: Number,
-        required: true,
-        min: 0,
-      },
-      currency: {
-        type: String,
-        enum: ["USD", "INR", "EUR", "JPY", "GBP"],
-        default: "INR",
-      },
+      type: priceSchema,
+      required: true,
     },
     images: [
       {

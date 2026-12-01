@@ -40,6 +40,20 @@ if (!process.env.REDIS_PASSWORD) {
   throw new Error("REDIS_PASSWORD is not defined in environment variables");
 }
 
+if (!process.env.CASHFREE_ENV) {
+  throw new Error("CASHFREE_ENV is not defined in environment variables");
+}
+
+if (!process.env.CASHFREE_APP_ID) {
+  throw new Error("CASHFREE_APP_ID is not defined in environment variables");
+}
+
+if (!process.env.CASHFREE_SECRET_KEY) {
+  throw new Error(
+    "CASHFREE_SECRET_KEY is not defined in environment variables",
+  );
+}
+
 export const config = {
   PORT: process.env.PORT,
   MONGO_URI: process.env.MONGO_URI,
@@ -50,4 +64,10 @@ export const config = {
   REDIS_PORT: process.env.REDIS_PORT,
   REDIS_HOST: process.env.REDIS_HOST,
   REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+  CASHFREE_URL:
+    process.env.CASHFREE_ENV === "production"
+      ? "https://api.cashfree.com/pg"
+      : "https://sandbox.cashfree.com/pg",
+  CASHFREE_APP_ID: process.env.CASHFREE_APP_ID,
+  CASHFREE_SECRET_KEY: process.env.CASHFREE_SECRET_KEY,
 };

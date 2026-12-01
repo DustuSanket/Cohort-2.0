@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.route.js";
 import productRouter from "./routes/product.route.js";
 import categoryRouter from "./routes/category.route.js";
 import variantRouter from "./routes/variant.product.route.js";
+import cartRouter from "./routes/cart.route.js";
 
 const app = express();
 
@@ -19,7 +20,7 @@ app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
-    methods: ["GET", "POST", "DELETE", "UPDATE"],
+    methods: ["GET", "POST", "DELETE", "UPDATE", "PATCH"],
   }),
 );
 app.use(passport.initialize());
@@ -46,6 +47,8 @@ app.use("/api/products/variants", variantRouter);
 app.use("/api/products", productRouter);
 
 app.use("/api/category", categoryRouter);
+
+app.use("/api/cart", cartRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

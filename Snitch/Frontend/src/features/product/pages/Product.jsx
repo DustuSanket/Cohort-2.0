@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
+import { useCart } from "../../cart/hooks/useCart.js";
 import StorefrontNavbar from "../components/StorefrontNavbar.jsx";
 import RichDescription from "../components/RichDescription.jsx";
 import {
@@ -30,6 +31,7 @@ const Product = () => {
   const { fromInventory, status: linkStatus } = location.state || {};
 
   const { handleGetProductDetails } = useProduct();
+  const { handleAddToCart } = useCart();
   const { selectedProduct, loading, error } = useSelector(
     (state) => state.product,
   );
@@ -172,8 +174,8 @@ const Product = () => {
     : 0;
 
   const inStock = activeVariant
-    ? activeVariant.stock?.inStock ?? 0
-    : product?.stock?.inStock ?? 0;
+    ? (activeVariant.stock?.inStock ?? 0)
+    : (product?.stock?.inStock ?? 0);
   const showLowStock = inStock > 0 && inStock <= 15;
   const isOutOfStock = inStock === 0;
 
@@ -194,6 +196,10 @@ const Product = () => {
     } else {
       navigate("/");
     }
+  };
+
+  const handleAddtoCartBtn = async () => {
+    await handleAddToCart(slug, activeVariant._id);
   };
 
   return (
@@ -471,6 +477,7 @@ const Product = () => {
                 <button
                   type="button"
                   disabled={isOutOfStock}
+                  onClick={handleAddtoCartBtn}
                   className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
                 >
                   {isOutOfStock ? "Unavailable" : "Add to Cart"}
