@@ -25,17 +25,19 @@ export function useOrder() {
   const { launchRazorpayCheckout, launchCashfreeCheckout } = usePayment();
 
   const handleCheckout = async (
-    { addressId, paymentMethod, notes },
+    { addressId, paymentMethod, notes, items },
     onSuccess,
   ) => {
     try {
       dispatch(setCheckoutLoading(true));
       dispatch(setOrderError(null));
 
+      const isBuyNow = Array.isArray(items) && items.length > 0;
       const data = await checkoutOrder({
         addressId,
         paymentMethod,
         notes,
+        ...(isBuyNow ? { items } : {}),
       });
 
       dispatch(
@@ -43,7 +45,7 @@ export function useOrder() {
       );
 
       if (paymentMethod === "cod") {
-        dispatch(clearCart());
+        if (!data.order?.isDirectBuy && !isBuyNow) dispatch(clearCart());
         if (onSuccess) onSuccess(data.order);
         return true;
       }

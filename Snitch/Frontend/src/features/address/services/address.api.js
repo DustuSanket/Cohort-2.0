@@ -2,6 +2,7 @@ import axios from "axios";
 
 const addressApi = axios.create({
   baseURL: "/api/addresses",
+  withCredentials: true,
 });
 
 export async function getUserAddresses() {

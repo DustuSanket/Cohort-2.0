@@ -25,10 +25,12 @@ const Navbar = () => {
 
   const user = useSelector((state) => state.auth.user);
   const currentUser = user?.user || user;
-  const isSeller = currentUser?.role === "Seller";
+  const isSeller = currentUser?.role?.toLowerCase() === "seller";
 
   const { categories: rawCategories } = useSelector((state) => state.category);
   const totalItems = useSelector((state) => state.cart.totalItems) || 0;
+  const wishlistTotalItems =
+    useSelector((state) => state.wishlist.totalItems) || 0;
 
   const activeCategory = searchParams.get("category") || "";
   const urlQuery = searchParams.get("q") || "";
@@ -242,12 +244,12 @@ const Navbar = () => {
 
         {/* Right: Wishlist, Cart, Profile / Auth, Mobile Toggle */}
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-          {/* Wishlist (Love Icon) */}
-          <button
-            type="button"
+          {/* Wishlist (Love Icon) with Live Badge */}
+          <Link
+            to="/wishlist"
             aria-label="Wishlist"
             title="Wishlist"
-            className="p-2 text-[#A0A0A8] hover:text-[#8EAF20] transition-colors cursor-pointer"
+            className="relative p-2 text-[#A0A0A8] hover:text-[#8EAF20] transition-colors"
           >
             <svg
               className="h-5 w-5"
@@ -261,7 +263,12 @@ const Navbar = () => {
             >
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
-          </button>
+            {currentUser && wishlistTotalItems > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#8EAF20] px-1 text-[10px] font-bold text-[#0B0B0C]">
+                {wishlistTotalItems}
+              </span>
+            )}
+          </Link>
 
           {/* Cart Icon with Item Count Indicator */}
           <Link
@@ -325,20 +332,27 @@ const Navbar = () => {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
+                  <Link
+                    to="/profile"
                     onClick={() => setProfileOpen(false)}
-                    className="block w-full px-4 py-2.5 text-left text-xs font-medium text-[#F3F3F5] hover:bg-[#18181C] cursor-pointer"
+                    className="block px-4 py-2.5 text-xs font-medium text-[#F3F3F5] hover:bg-[#18181C]"
                   >
                     Profile
-                  </button>
-                  <button
-                    type="button"
+                  </Link>
+                  <Link
+                    to="/orders"
                     onClick={() => setProfileOpen(false)}
-                    className="block w-full px-4 py-2.5 text-left text-xs font-medium text-[#F3F3F5] hover:bg-[#18181C] cursor-pointer"
+                    className="block px-4 py-2.5 text-xs font-medium text-[#F3F3F5] hover:bg-[#18181C]"
                   >
-                    Addresses
-                  </button>
+                    Your Orders
+                  </Link>
+                  <Link
+                    to="/addresses"
+                    onClick={() => setProfileOpen(false)}
+                    className="block px-4 py-2.5 text-xs font-medium text-[#F3F3F5] hover:bg-[#18181C]"
+                  >
+                    Saved Addresses
+                  </Link>
 
                   {isSeller && (
                     <Link

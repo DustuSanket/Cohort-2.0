@@ -37,9 +37,8 @@ export const retryPaymentValidator = [
   param("orderId")
     .trim()
     .notEmpty()
-    .withMessage("Order ID is required")
-    .isMongoId()
-    .withMessage("Invalid order ID format"),
+    .withMessage("Order ID or Order Number is required")
+    .isString(),
 
   body("provider")
     .trim()
@@ -47,6 +46,16 @@ export const retryPaymentValidator = [
     .withMessage("Payment provider is required")
     .isIn(["razorpay", "cashfree"])
     .withMessage("Provider must be either 'razorpay' or 'cashfree'"),
+
+  validateResult,
+];
+export const orderIdParamValidator = [
+  param("orderId")
+    .trim()
+    .notEmpty()
+    .withMessage("Order ID is required")
+    .isMongoId()
+    .withMessage("Invalid order ID format"),
 
   validateResult,
 ];

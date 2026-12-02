@@ -34,14 +34,20 @@ const orderSlice = createSlice({
       state.error = action.payload;
     },
     setOrders: (state, action) => {
-      state.orders = action.payload?.orders ?? [];
+      const rawOrders = action.payload?.orders ?? [];
+      state.orders = Array.isArray(rawOrders)
+        ? rawOrders.filter((o) => o && o._id)
+        : [];
       if (action.payload?.pagination) {
         state.pagination = action.payload.pagination;
       }
       state.error = null;
     },
     setSellerOrders: (state, action) => {
-      state.sellerOrders = action.payload ?? [];
+      const raw = action.payload ?? [];
+      state.sellerOrders = Array.isArray(raw)
+        ? raw.filter((o) => o && o._id)
+        : [];
       state.error = null;
     },
     setCurrentOrder: (state, action) => {
@@ -67,6 +73,12 @@ const orderSlice = createSlice({
       const idx = state.orders.findIndex((o) => o._id === updated._id);
       if (idx > -1) {
         state.orders[idx] = updated;
+      }
+      const sellerIdx = state.sellerOrders.findIndex(
+        (o) => o._id === updated._id,
+      );
+      if (sellerIdx > -1) {
+        state.sellerOrders[sellerIdx] = updated;
       }
     },
     clearOrders: () => initialState,

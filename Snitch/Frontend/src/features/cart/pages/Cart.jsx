@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { useCart } from "../hooks/useCart.js";
 import { formatPrice } from "../../product/utils/formatPrice.js";
@@ -235,6 +235,7 @@ const CartItemRow = ({
  * Shopping Cart page for Snitch.
  */
 const Cart = () => {
+  const navigate = useNavigate();
   const { handleGetCart, handleUpdateQuantity, handleRemoveItem } = useCart();
 
   const user = useSelector((state) => state.auth.user);
@@ -358,13 +359,51 @@ const Cart = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={(totalItems ?? 0) === 0}
-                className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
-              >
-                Proceed to Checkout
-              </button>
+              {/* Savings Highlight */}
+              {(totalSavings ?? 0) > 0 && (totalBasePrice ?? 0) > 0 && (
+                <div className="rounded border border-[#8EAF20]/30 bg-[#8EAF20]/10 px-3.5 py-2.5 text-xs text-[#8EAF20]">
+                  You save{" "}
+                  <span className="font-semibold">
+                    {formatPrice(totalSavings, currency)}
+                  </span>{" "}
+                  ({Math.round((totalSavings / totalBasePrice) * 100)}% off MRP) on this order.
+                </div>
+              )}
+
+              {/* Order Perks & Assurance */}
+              <div className="space-y-2.5 border-t border-[#222226] pt-5 text-xs text-[#A0A0A8]">
+                <div className="flex items-center justify-between">
+                  <span>Express Shipping</span>
+                  <span className={(totalPrice ?? 0) >= 499 ? "font-medium text-[#8EAF20]" : "font-medium text-[#F3F3F5]"}>
+                    {(totalPrice ?? 0) >= 499 ? "Free" : "₹49 (Free ₹499+)"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Returns &amp; Exchanges</span>
+                  <span className="font-medium text-[#F3F3F5]">7 Days Easy</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Payment Options</span>
+                  <span className="font-medium text-[#F3F3F5]">UPI · Cards · COD</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={(totalItems ?? 0) === 0}
+                  onClick={() => navigate("/checkout")}
+                  className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
+                >
+                  Proceed to Checkout
+                </button>
+                <Link
+                  to="/"
+                  className="block w-full rounded border border-[#222226] px-6 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A0A0A8] hover:border-[#F3F3F5]/40 hover:text-[#F3F3F5] transition-colors"
+                >
+                  Continue Shopping
+                </Link>
+              </div>
             </div>
           </aside>
         </div>

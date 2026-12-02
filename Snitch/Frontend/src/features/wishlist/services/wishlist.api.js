@@ -11,20 +11,18 @@ export async function getWishlist() {
 }
 
 export async function toggleWishlistItem(productId, variantId) {
-  const response = await wishlistApi.post(`/api/wishlist/toggle/${productId}`, {
+  const response = await wishlistApi.post(`/toggle/${productId}`, {
     variantId,
   });
   return response.data;
 }
 
 export async function removeWishlistItem(itemId) {
-  const response = await wishlistApi.delete(`/api/wishlist/item/${itemId}`);
+  const response = await wishlistApi.delete(`/item/${itemId}`);
   return response.data;
 }
 
 export async function moveWishlistItemToCart(itemId) {
-  const response = await wishlistApi.post(
-    `/api/wishlist/item/${itemId}/move-to-cart`,
-  );
+  const response = await wishlistApi.post(`/item/${itemId}/move-to-cart`);
   return response.data;
 }

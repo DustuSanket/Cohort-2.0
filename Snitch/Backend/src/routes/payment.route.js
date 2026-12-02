@@ -12,6 +12,7 @@ import {
   verifyRazorpayValidator,
   verifyCashfreeValidator,
   retryPaymentValidator,
+  orderIdParamValidator,
 } from "../validators/payment.validator.js";
 
 const paymentRouter = Router();
@@ -59,7 +60,12 @@ paymentRouter.post(
  * @desc    Description of the route
  * @access  Private
  */
-paymentRouter.get("/order/:orderId", identifyUser, getPaymentHistoryByOrder);
+paymentRouter.get(
+  "/order/:orderId",
+  identifyUser,
+  orderIdParamValidator,
+  getPaymentHistoryByOrder,
+);
 
 // --- Public Gateway Webhooks (Verified via Gateway HMAC Signature, NOT JWT) ---
 

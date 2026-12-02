@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
+import { useWishlist } from "../../wishlist/hooks/useWishlist.js";
 import editorialImage from "../../../assets/snitch-editorial.jpg";
 import {
   extractProductList,
@@ -16,8 +17,15 @@ import { getOptimizedImageUrl } from "../utils/imageOptimization.js";
  * `?category=` and `?q=` search params.
  */
 const Home = () => {
+  const navigate = useNavigate();
   const { handleGetAllProducts } = useProduct();
+  const { handleToggleWishlist } = useWishlist();
   const { products, loading, error } = useSelector((state) => state.product);
+  const { items: wishlistItems, togglingId: wishlistTogglingId } = useSelector(
+    (state) => state.wishlist,
+  );
+  const user = useSelector((state) => state.auth.user);
+  const currentUser = user?.user || user;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategory = searchParams.get("category") || "";
@@ -212,7 +220,10 @@ const Home = () => {
                       100,
                   )
                 : 0;
-              const inStock = product.stock?.inStock ?? 0;
+              const inStock = Math.max(
+                0,
+                (product.stock?.inStock ?? 0) - (product.stock?.reserved ?? 0),
+              );
               const variants = product.variants || [];
               const uniqueColors = Array.from(
                 new Map(
@@ -264,6 +275,42 @@ const Home = () => {
                         {inStock} Left
                       </span>
                     )}
+
+                    {/* Wishlist Heart Toggle */}
+                    <button
+                      type="button"
+                      aria-label="Toggle wishlist"
+                      disabled={wishlistTogglingId === product._id}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!currentUser) {
+                          navigate("/login");
+                          return;
+                        }
+                        handleToggleWishlist(
+                          product._id,
+                          variants[0]?._id || null,
+                        );
+                      }}
+                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#222226] bg-[#0B0B0C]/85 text-[#F3F3F5] hover:border-[#8EAF20] disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      <svg
+                        className={`h-4 w-4 ${
+                          wishlistItems.some(
+                            (w) => w.product?._id === product._id,
+                          )
+                            ? "fill-[#8EAF20] text-[#8EAF20]"
+                            : "fill-none text-[#F3F3F5]"
+                        }`}
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      </svg>
+                    </button>
                   </div>
 
                   {/* Card Metadata */}

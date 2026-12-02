@@ -1,23 +1,52 @@
 import { Link, useLocation } from "react-router";
+import { useSelector } from "react-redux";
 
 const NAV_ITEMS = [
   { label: "Overview", to: "/seller/dashboard", tab: "overview" },
   { label: "Inventory", to: "/seller/inventory", tab: "inventory" },
   { label: "Create Product", to: "/seller/create-product", tab: "create" },
   { label: "Categories", to: "/seller/categories", tab: "categories" },
-  { label: "Received Orders", to: "/seller/dashboard?tab=orders", tab: "orders" },
-  { label: "Returns", to: "/seller/dashboard?tab=returns", tab: "returns" },
-  { label: "Payments", to: "/seller/dashboard?tab=payments", tab: "payments" },
+  { label: "Orders & Refunds", to: "/seller/orders", tab: "orders" },
+  { label: "Reviews", to: "/seller/reviews", tab: "reviews" },
+  { label: "Payments", to: "/seller/payments", tab: "payments" },
 ];
 
 /**
- * Shared responsive shell for Seller Studio pages (Dashboard, Inventory, CreateProduct, Categories).
+ * Shared responsive shell for Seller Studio pages.
  * Flat obsidian surfaces with 1px hairline borders and zero gradients.
  */
 const SellerShell = ({ title, subtitle, action, children }) => {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const currentTab = params.get("tab");
+
+  const sellerOrders = useSelector((state) => state.order.sellerOrders) || [];
+  const { reviews, pagination } = useSelector((state) => state.review);
+
+  const pendingOrderItemsCount = sellerOrders.reduce((count, order) => {
+    const items = order?.items || [];
+    const activeInOrder = items.filter((it) =>
+      ["pending", "confirmed", "packed"].includes(
+        (it.status || order.orderStatus || "").toLowerCase(),
+      ),
+    ).length;
+    return count + activeInOrder;
+  }, 0);
+
+  const reviewCount =
+    typeof pagination?.total === "number"
+      ? pagination.total
+      : (reviews || []).length;
+
+  const getBadge = (tab) => {
+    if (tab === "orders" && pendingOrderItemsCount > 0) {
+      return pendingOrderItemsCount;
+    }
+    if (tab === "reviews" && reviewCount > 0) {
+      return reviewCount;
+    }
+    return null;
+  };
 
   const isItemActive = (item) => {
     if (location.pathname === "/seller/inventory") {
@@ -28,6 +57,15 @@ const SellerShell = ({ title, subtitle, action, children }) => {
     }
     if (location.pathname.startsWith("/seller/categories")) {
       return item.tab === "categories";
+    }
+    if (location.pathname.startsWith("/seller/orders")) {
+      return item.tab === "orders";
+    }
+    if (location.pathname.startsWith("/seller/reviews")) {
+      return item.tab === "reviews";
+    }
+    if (location.pathname.startsWith("/seller/payments")) {
+      return item.tab === "payments";
     }
     if (location.pathname === "/seller/dashboard") {
       if (!currentTab) return item.tab === "overview";
@@ -50,7 +88,9 @@ const SellerShell = ({ title, subtitle, action, children }) => {
               <span className="h-2 w-2 rounded-full bg-[#8EAF20]" />
               <span>Snitch</span>
             </Link>
-            <span className="hidden sm:inline-block text-xs text-[#222226]">/</span>
+            <span className="hidden sm:inline-block text-xs text-[#222226]">
+              /
+            </span>
             <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A0A0A8]">
               Seller Studio
             </span>
@@ -76,6 +116,7 @@ const SellerShell = ({ title, subtitle, action, children }) => {
           <nav className="space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const active = isItemActive(item);
+              const badge = getBadge(item.tab);
               return (
                 <Link
                   key={item.tab}
@@ -87,9 +128,16 @@ const SellerShell = ({ title, subtitle, action, children }) => {
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#8EAF20]" />
-                  )}
+                  <span className="flex items-center gap-2">
+                    {badge !== null && (
+                      <span className="rounded bg-[#8EAF20] px-1.5 py-0.5 text-[10px] font-bold text-[#0B0B0C]">
+                        {badge}
+                      </span>
+                    )}
+                    {active && badge === null && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#8EAF20]" />
+                    )}
+                  </span>
                 </Link>
               );
             })}
@@ -101,17 +149,19 @@ const SellerShell = ({ title, subtitle, action, children }) => {
           <nav className="flex items-center gap-2 min-w-max">
             {NAV_ITEMS.map((item) => {
               const active = isItemActive(item);
+              const badge = getBadge(item.tab);
               return (
                 <Link
                   key={item.tab}
                   to={item.to}
-                  className={`rounded px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
                     active
                       ? "bg-[#8EAF20] text-[#0B0B0C]"
                       : "border border-[#222226] bg-[#0B0B0C] text-[#A0A0A8] hover:text-[#F3F3F5]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {badge !== null && <span>({badge})</span>}
                 </Link>
               );
             })}

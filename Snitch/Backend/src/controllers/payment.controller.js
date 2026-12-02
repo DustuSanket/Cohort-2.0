@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import paymentModel from "../models/payment.model.js";
 import orderModel from "../models/order.model.js";
 import productModel from "../models/product.model.js";
@@ -7,6 +8,30 @@ import {
   verifyOrder as verifyGatewayOrder,
   // verifyWebhookSignature,
 } from "../services/payment.service.js";
+
+const ALLOWED_CHANNELS = [
+  "upi",
+  "card",
+  "debit_card",
+  "credit_card",
+  "netbanking",
+  "wallet",
+  "emi",
+  "paylater",
+  "cod",
+  "other",
+];
+
+function sanitizeMethodDetails(details = {}) {
+  const cleaned = { ...details };
+  if (cleaned.channel) {
+    const normalized = String(cleaned.channel).toLowerCase();
+    cleaned.channel = ALLOWED_CHANNELS.includes(normalized)
+      ? normalized
+      : "other";
+  }
+  return cleaned;
+}
 
 // Idempotent helper to finalize payment, convert reserved stock, and clear cart
 async function finalizeSuccessfulPayment({
@@ -27,10 +52,12 @@ async function finalizeSuccessfulPayment({
   paymentDoc.verifiedVia = verifiedVia;
   paymentDoc.paidAt = new Date();
   paymentDoc.rawGatewayResponse = rawPayload;
-  if (Object.keys(methodDetails).length > 0) {
+
+  const safeMethodDetails = sanitizeMethodDetails(methodDetails);
+  if (Object.keys(safeMethodDetails).length > 0) {
     paymentDoc.paymentMethodDetails = {
       ...paymentDoc.paymentMethodDetails,
-      ...methodDetails,
+      ...safeMethodDetails,
     };
   }
   await paymentDoc.save();
@@ -50,7 +77,10 @@ async function finalizeSuccessfulPayment({
           };
 
       await productModel.updateOne(
-        { _id: item.product, "variants._id": item.variant },
+        {
+          _id: new mongoose.Types.ObjectId(item.product),
+          "variants._id": new mongoose.Types.ObjectId(item.variant),
+        },
         { $inc: incUpdate },
       );
 
@@ -68,10 +98,12 @@ async function finalizeSuccessfulPayment({
     order.paymentInfo.paidAt = new Date();
     await order.save();
 
-    await cartModel.findOneAndUpdate(
-      { user: order.user },
-      { $set: { items: [] } },
-    );
+    if (!order.isDirectBuy) {
+      await cartModel.findOneAndUpdate(
+        { user: order.user },
+        { $set: { items: [] } },
+      );
+    }
   }
 
   return order;
@@ -210,10 +242,11 @@ export async function retryOrderPayment(req, res) {
   const { provider } = req.body;
 
   try {
-    const order = await orderModel.findOne({
-      _id: orderId,
-      user: req.user._id,
-    });
+    const query = mongoose.Types.ObjectId.isValid(orderId)
+      ? { _id: orderId, user: req.user._id }
+      : { orderNumber: orderId, user: req.user._id };
+
+    const order = await orderModel.findOne(query);
 
     if (!order) {
       return res.status(404).json({
@@ -300,8 +333,6 @@ export async function getPaymentHistoryByOrder(req, res) {
 
 /* ============================================================================
  * WEBHOOK CONTROLLERS (Commented out for localhost development)
- * Uncomment alongside verifyWebhookSignature in payment.service.js & routes
- * once deployed to a public HTTPS URL.
  * ============================================================================
 export async function handleRazorpayWebhook(req, res) {
   try {

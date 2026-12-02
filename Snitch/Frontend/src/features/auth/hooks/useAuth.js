@@ -6,6 +6,10 @@ import {
   setAuthChecked,
 } from "../states/auth.slice.js";
 import { clearCart } from "../../cart/states/cart.slice.js";
+import { clearWishlist } from "../../wishlist/states/wishlist.slice.js";
+import { clearAddresses } from "../../address/states/address.slice.js";
+import { clearOrders } from "../../order/states/order.slice.js";
+import { clearReviews } from "../../review/states/review.slice.js";
 import { useDispatch } from "react-redux";
 
 export const useAuth = () => {
@@ -56,6 +60,10 @@ export const useAuth = () => {
       await logout();
       dispatch(setUser(null));
       dispatch(clearCart());
+      dispatch(clearWishlist());
+      dispatch(clearAddresses());
+      dispatch(clearOrders());
+      dispatch(clearReviews());
       return true;
     } catch (error) {
       dispatch(setError(error?.response?.data || { message: error.message }));

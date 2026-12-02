@@ -77,11 +77,21 @@ const paymentSchema = new mongoose.Schema(
       trim: true,
       select: false,
     },
-    // Normalized payment instrument details (UPI, Card, Netbanking, Wallet, COD)
+    // Normalized payment instrument details (UPI, Card,Debit Card, Credit Card, Netbanking, Wallet, COD)
     paymentMethodDetails: {
       channel: {
         type: String,
-        enum: ["upi", "card", "netbanking", "wallet", "emi", "cod", "other"],
+        enum: [
+          "upi",
+          "card",
+          "debit_card",
+          "credit_card",
+          "netbanking",
+          "wallet",
+          "emi",
+          "cod",
+          "other",
+        ],
         default: "other",
       },
       upiId: { type: String, trim: true },

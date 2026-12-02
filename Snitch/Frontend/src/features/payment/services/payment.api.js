@@ -11,12 +11,15 @@ export async function verifyRazorpayPayment(payload) {
 }
 
 export async function verifyCashfreePayment(cfOrderId) {
-  const response = await paymentApi.post(`/verify/cashfree`, cfOrderId);
+  const body =
+    typeof cfOrderId === "string" ? { orderId: cfOrderId } : cfOrderId;
+  const response = await paymentApi.post(`/verify/cashfree`, body);
   return response.data;
 }
 
 export async function retryOrderPayment(orderId, provider) {
-  const response = await paymentApi.post(`/retry/${orderId}`, provider);
+  const body = typeof provider === "string" ? { provider } : provider;
+  const response = await paymentApi.post(`/retry/${orderId}`, body);
   return response.data;
 }
 

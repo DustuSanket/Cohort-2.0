@@ -89,6 +89,7 @@ const orderItemSchema = new mongoose.Schema(
       ],
       default: "pending",
     },
+    isDirectBuy: { type: Boolean, default: false },
     tracking: {
       courier: { type: String, trim: true },
       trackingId: { type: String, trim: true },

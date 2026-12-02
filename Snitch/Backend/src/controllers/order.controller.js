@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import addressModel from "../models/address.model.js";
 import cartModel from "../models/cart.model.js";
 import productModel from "../models/product.model.js";
@@ -7,10 +8,10 @@ import { createOrder as createGatewayOrder } from "../services/payment.service.j
 
 /**
  * @route   POST /api/orders/checkout
- * @body    { addressId, paymentMethod: "razorpay" | "cashfree" | "cod", notes? }
+ * @body    { addressId, paymentMethod: "razorpay" | "cashfree" | "cod", notes?, items?: [{ productId, variantId, quantity }] }
  */
 export async function checkoutOrder(req, res) {
-  const { addressId, paymentMethod, notes } = req.body;
+  const { addressId, paymentMethod, notes, items: directItems } = req.body;
 
   try {
     const address = await addressModel.findOne({
@@ -25,12 +26,25 @@ export async function checkoutOrder(req, res) {
       });
     }
 
-    const cart = await cartModel.findOne({ user: req.user._id });
-    if (!cart || cart.items.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Your cart is empty",
-      });
+    const isDirectBuy = Array.isArray(directItems) && directItems.length > 0;
+    let sourceItems = [];
+    let cart = null;
+
+    if (isDirectBuy) {
+      sourceItems = directItems.map((i) => ({
+        product: i.productId || i.product,
+        variant: i.variantId || i.variant,
+        quantity: Math.max(1, Number(i.quantity) || 1),
+      }));
+    } else {
+      cart = await cartModel.findOne({ user: req.user._id });
+      if (!cart || cart.items.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Your cart is empty",
+        });
+      }
+      sourceItems = cart.items;
     }
 
     const orderItems = [];
@@ -38,28 +52,28 @@ export async function checkoutOrder(req, res) {
     let payableItemsTotal = 0;
     const stockReservations = [];
 
-    for (const cartItem of cart.items) {
+    for (const item of sourceItems) {
       const product = await productModel.findOne({
-        _id: cartItem.product,
+        _id: item.product,
         status: "listed",
-        "variants._id": cartItem.variant,
+        "variants._id": item.variant,
       });
 
       if (!product) {
         return res.status(400).json({
           success: false,
           message:
-            "One or more items in your cart are no longer available. Please review your cart.",
+            "One or more items are no longer available. Please review and try again.",
         });
       }
 
-      const variant = product.variants.id(cartItem.variant);
+      const variant = product.variants.id(item.variant);
       const availableStock = Math.max(
         0,
         (variant.stock?.inStock ?? 0) - (variant.stock?.reserved ?? 0),
       );
 
-      if (cartItem.quantity > availableStock) {
+      if (item.quantity > availableStock) {
         return res.status(400).json({
           success: false,
           message: `Only ${availableStock} units left for "${product.title}" (${variant.size?.label || variant.sku})`,
@@ -68,9 +82,9 @@ export async function checkoutOrder(req, res) {
 
       const unitBase = variant.price.basePrice;
       const unitDiscounted = variant.price.discountedPrice;
-      const itemSubtotal = unitDiscounted * cartItem.quantity;
+      const itemSubtotal = unitDiscounted * item.quantity;
 
-      totalBasePrice += unitBase * cartItem.quantity;
+      totalBasePrice += unitBase * item.quantity;
       payableItemsTotal += itemSubtotal;
 
       const displayImage =
@@ -86,7 +100,7 @@ export async function checkoutOrder(req, res) {
         image: displayImage,
         size: variant.size,
         color: variant.color,
-        quantity: cartItem.quantity,
+        quantity: item.quantity,
         unitPrice: {
           basePrice: unitBase,
           discountedPrice: unitDiscounted,
@@ -99,7 +113,7 @@ export async function checkoutOrder(req, res) {
       stockReservations.push({
         productId: product._id,
         variantId: variant._id,
-        quantity: cartItem.quantity,
+        quantity: item.quantity,
       });
     }
 
@@ -108,16 +122,19 @@ export async function checkoutOrder(req, res) {
     const payableAmount = payableItemsTotal + shippingFee;
 
     for (const resv of stockReservations) {
+      const filter = {
+        _id: new mongoose.Types.ObjectId(resv.productId),
+        "variants._id": new mongoose.Types.ObjectId(resv.variantId),
+      };
+
       if (paymentMethod === "cod") {
-        await productModel.updateOne(
-          { _id: resv.productId, "variants._id": resv.variantId },
-          { $inc: { "variants.$.stock.inStock": -resv.quantity } },
-        );
+        await productModel.updateOne(filter, {
+          $inc: { "variants.$.stock.inStock": -resv.quantity },
+        });
       } else {
-        await productModel.updateOne(
-          { _id: resv.productId, "variants._id": resv.variantId },
-          { $inc: { "variants.$.stock.reserved": resv.quantity } },
-        );
+        await productModel.updateOne(filter, {
+          $inc: { "variants.$.stock.reserved": resv.quantity },
+        });
       }
     }
 
@@ -151,9 +168,10 @@ export async function checkoutOrder(req, res) {
         status: "pending",
       },
       orderStatus: paymentMethod === "cod" ? "placed" : "awaiting_payment",
+      isDirectBuy,
       stockReserved: paymentMethod !== "cod",
       stockReservationExpiresAt:
-        paymentMethod !== "cod" ? new Date(Date.now() + 30 * 60 * 1000) : null,
+        paymentMethod !== "cod" ? new Date(Date.now() + 10 * 60 * 1000) : null,
       notes,
     });
 
@@ -172,8 +190,10 @@ export async function checkoutOrder(req, res) {
       order.paymentInfo.latestPayment = codPayment._id;
       await order.save();
 
-      cart.items = [];
-      await cart.save();
+      if (!isDirectBuy && cart) {
+        cart.items = [];
+        await cart.save();
+      }
 
       return res.status(201).json({
         success: true,
@@ -336,16 +356,19 @@ export async function cancelOrder(req, res) {
     for (const item of order.items) {
       if (item.itemStatus === "cancelled") continue;
 
+      const filter = {
+        _id: new mongoose.Types.ObjectId(item.product),
+        "variants._id": new mongoose.Types.ObjectId(item.variant),
+      };
+
       if (order.stockReserved) {
-        await productModel.updateOne(
-          { _id: item.product, "variants._id": item.variant },
-          { $inc: { "variants.$.stock.reserved": -item.quantity } },
-        );
+        await productModel.updateOne(filter, {
+          $inc: { "variants.$.stock.reserved": -item.quantity },
+        });
       } else {
-        await productModel.updateOne(
-          { _id: item.product, "variants._id": item.variant },
-          { $inc: { "variants.$.stock.inStock": item.quantity } },
-        );
+        await productModel.updateOne(filter, {
+          $inc: { "variants.$.stock.inStock": item.quantity },
+        });
       }
 
       item.itemStatus = "cancelled";
@@ -433,7 +456,19 @@ export async function updateOrderItemStatus(req, res) {
       });
     }
 
+    const previousStatus = item.itemStatus;
     item.itemStatus = status;
+
+    // Restore stock if seller cancels a non-cancelled item
+    if (status === "cancelled" && previousStatus !== "cancelled") {
+      await productModel.updateOne(
+        {
+          _id: new mongoose.Types.ObjectId(item.product),
+          "variants._id": new mongoose.Types.ObjectId(item.variant),
+        },
+        { $inc: { "variants.$.stock.inStock": item.quantity } },
+      );
+    }
 
     if (courier) item.tracking.courier = courier;
     if (trackingId) item.tracking.trackingId = trackingId;
@@ -481,5 +516,42 @@ export async function updateOrderItemStatus(req, res) {
       success: false,
       message: "Failed to update order item status",
     });
+  }
+}
+
+/**
+ * Releases reserved stock and auto-deletes expired awaiting_payment orders after 10 minutes
+ */
+export async function cleanupExpiredPendingOrders() {
+  try {
+    const expiredOrders = await orderModel.find({
+      orderStatus: "awaiting_payment",
+      "paymentInfo.status": { $ne: "paid" },
+      stockReservationExpiresAt: { $lte: new Date() },
+    });
+
+    for (const order of expiredOrders) {
+      if (order.stockReserved) {
+        for (const item of order.items) {
+          await productModel.updateOne(
+            {
+              _id: new mongoose.Types.ObjectId(item.product),
+              "variants._id": new mongoose.Types.ObjectId(item.variant),
+              "variants.stock.reserved": { $gte: item.quantity },
+            },
+            { $inc: { "variants.$.stock.reserved": -item.quantity } },
+          );
+        }
+      }
+
+      await paymentModel.deleteMany({
+        order: order._id,
+        status: { $ne: "captured" },
+      });
+
+      await orderModel.deleteOne({ _id: order._id });
+    }
+  } catch (err) {
+    console.error("Expired Pending Order Cleanup Error:", err);
   }
 }

@@ -33,7 +33,9 @@ const reviewSlice = createSlice({
         action.payload || {};
 
       state.productId = productId ?? state.productId;
-      state.reviews = reviews ?? [];
+      state.reviews = Array.isArray(reviews)
+        ? reviews.filter((r) => r && r._id)
+        : [];
       if (ratingBreakdown) state.ratingBreakdown = ratingBreakdown;
       if (pagination) state.pagination = pagination;
       state.error = null;
@@ -54,10 +56,15 @@ const reviewSlice = createSlice({
     removeReviewFromList: (state, action) => {
       const reviewId = action.payload;
       state.reviews = state.reviews.filter((r) => r._id !== reviewId);
-      state.pagination.totalReviews = Math.max(
-        0,
-        state.pagination.totalReviews - 1,
-      );
+      if (typeof state.pagination.total === "number") {
+        state.pagination.total = Math.max(0, state.pagination.total - 1);
+      }
+      if (typeof state.pagination.totalReviews === "number") {
+        state.pagination.totalReviews = Math.max(
+          0,
+          state.pagination.totalReviews - 1,
+        );
+      }
     },
     clearReviews: () => initialState,
   },

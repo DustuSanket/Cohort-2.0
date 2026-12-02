@@ -19,7 +19,8 @@ import {
 
 export function usePayment() {
   const dispatch = useDispatch();
-  const user = useSelector((state) => state.auth.user);
+  const rawUser = useSelector((state) => state.auth.user);
+  const user = rawUser?.user || rawUser;
   const {
     Razorpay,
     error: rzpLoadError,
@@ -39,10 +40,19 @@ export function usePayment() {
         return resolve(false);
       }
 
+      const orderTotal = Number(order?.pricing?.totalAmount || 0);
+      const sessionAmt = Number(paymentSession.amount || 0);
+      const rzpAmount =
+        sessionAmt > 0
+          ? orderTotal > 0 && sessionAmt === orderTotal
+            ? Math.round(sessionAmt * 100)
+            : sessionAmt
+          : Math.round(orderTotal * 100);
+
       const options = {
         key: paymentSession.keyId,
-        amount: paymentSession.amount,
-        currency: paymentSession.currency,
+        amount: rzpAmount,
+        currency: paymentSession.currency || "INR",
         name: "Snitch Store",
         description: `Order #${order.orderNumber}`,
         order_id: paymentSession.gatewayOrderId,
@@ -57,7 +67,9 @@ export function usePayment() {
             const verifiedData = await verifyRazorpayPayment(razorpay_order_id);
             dispatch(setCurrentOrder(verifiedData.order));
             dispatch(clearPaymentSession());
-            dispatch(clearCart());
+            if (!verifiedData.order?.isDirectBuy) {
+              dispatch(clearCart());
+            }
             if (onSuccess) onSuccess(verifiedData.order);
             resolve(true);
           } catch (err) {
@@ -110,7 +122,9 @@ export function usePayment() {
       const data = await verifyCashfreePayment(orderId);
       dispatch(setCurrentOrder(data.order));
       dispatch(clearPaymentSession());
-      dispatch(clearCart());
+      if (!data.order?.isDirectBuy) {
+        dispatch(clearCart());
+      }
       return data.order;
     } catch (err) {
       dispatch(setOrderError(err?.response?.data || { message: err.message }));
@@ -154,7 +168,7 @@ export function usePayment() {
 
   const handleGetPaymentHistory = async (orderId) => {
     try {
-      const data = await getPaymentHistoryApi(orderId);
+      const data = await getPaymentHistoryByOrder(orderId);
       return data.payments;
     } catch (err) {
       dispatch(setOrderError(err?.response?.data || { message: err.message }));

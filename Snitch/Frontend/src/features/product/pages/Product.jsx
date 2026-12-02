@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
 import { useCart } from "../../cart/hooks/useCart.js";
+import { useWishlist } from "../../wishlist/hooks/useWishlist.js";
 import RichDescription from "../components/RichDescription.jsx";
+import ProductReviews from "../../review/components/ProductReviews.jsx";
 import {
   extractProductItem,
   formatPrice,
@@ -31,12 +33,18 @@ const Product = () => {
 
   const { handleGetProductDetails } = useProduct();
   const { handleAddToCart } = useCart();
+  const { handleToggleWishlist } = useWishlist();
   const { selectedProduct, loading, error } = useSelector(
     (state) => state.product,
   );
   const { loading: cartLoading, error: cartError } = useSelector(
     (state) => state.cart,
   );
+  const {
+    items: wishlistItems,
+    togglingId: wishlistTogglingId,
+    error: wishlistError,
+  } = useSelector((state) => state.wishlist);
   const user = useSelector((state) => state.auth.user);
   const currentUser = user?.user || user;
 
@@ -116,7 +124,10 @@ const Product = () => {
             variantId: v._id,
             label: v.size?.label || "FREE",
             inches: v.size?.inches || 0,
-            inStock: v.stock?.inStock ?? 0,
+            inStock: Math.max(
+              0,
+              (v.stock?.inStock ?? 0) - (v.stock?.reserved ?? 0),
+            ),
           });
         }
       }
@@ -186,8 +197,15 @@ const Product = () => {
     : 0;
 
   const inStock = activeVariant
-    ? (activeVariant.stock?.inStock ?? 0)
-    : (product?.stock?.inStock ?? 0);
+    ? Math.max(
+        0,
+        (activeVariant.stock?.inStock ?? 0) -
+          (activeVariant.stock?.reserved ?? 0),
+      )
+    : Math.max(
+        0,
+        (product?.stock?.inStock ?? 0) - (product?.stock?.reserved ?? 0),
+      );
   const showLowStock = inStock > 0 && inStock <= 15;
   const isOutOfStock = inStock === 0;
 
@@ -229,6 +247,43 @@ const Product = () => {
         });
       }
     }
+  };
+
+  const handleBuyNow = () => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    if (!product?._id || !activeVariant?._id || isOutOfStock) return;
+    navigate("/checkout", {
+      state: {
+        directBuyItem: {
+          productId: product._id,
+          variantId: activeVariant._id,
+          quantity: 1,
+          title: product.title,
+          slug: product.slug,
+          sku: activeVariant.sku,
+          image: activeVariant.images?.[0]?.url || product.images?.[0]?.url || "",
+          size: activeVariant.size,
+          color: activeVariant.color,
+          unitPrice: activeVariant.price,
+        },
+      },
+    });
+  };
+
+  const isWishlisted = Boolean(
+    product?._id && wishlistItems.some((i) => i.product?._id === product._id),
+  );
+
+  const handleToggleWishlistBtn = () => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    if (!product?._id) return;
+    handleToggleWishlist(product._id, activeVariant?._id || null);
   };
 
   return (
@@ -499,35 +554,64 @@ const Product = () => {
                 </div>
               )}
 
-              {/* Add to Cart & Buy Now */}
+              {/* Add to Cart, Buy Now & Wishlist */}
               <div className="space-y-3 pt-1">
-                {cartError && (
+                {(cartError || wishlistError) && (
                   <p className="text-xs text-red-300">
-                    {typeof cartError === "string"
-                      ? cartError
-                      : cartError?.message || cartError?.error}
+                    {typeof (cartError || wishlistError) === "string"
+                      ? cartError || wishlistError
+                      : (cartError || wishlistError)?.message ||
+                        (cartError || wishlistError)?.error}
                   </p>
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-stretch gap-3">
+                  <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      disabled={isOutOfStock || cartLoading}
+                      onClick={() => handleAddAction(false)}
+                      className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
+                    >
+                      {isOutOfStock
+                        ? "Unavailable"
+                        : cartLoading
+                          ? "Adding..."
+                          : "Add to Cart"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isOutOfStock || cartLoading}
+                      onClick={handleBuyNow}
+                      className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
+                    >
+                      Buy Now
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    disabled={isOutOfStock || cartLoading}
-                    onClick={() => handleAddAction(false)}
-                    className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
+                    aria-label={
+                      isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+                    }
+                    disabled={wishlistTogglingId === product._id}
+                    onClick={handleToggleWishlistBtn}
+                    className={`flex shrink-0 items-center justify-center rounded border px-4 transition-colors disabled:opacity-50 cursor-pointer ${
+                      isWishlisted
+                        ? "border-[#8EAF20] bg-[#8EAF20]/10 text-[#8EAF20]"
+                        : "border-[#222226] bg-[#121215] text-[#F3F3F5] hover:border-[#8EAF20]"
+                    }`}
                   >
-                    {isOutOfStock
-                      ? "Unavailable"
-                      : cartLoading
-                        ? "Adding..."
-                        : "Add to Cart"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isOutOfStock || cartLoading}
-                    onClick={() => handleAddAction(true)}
-                    className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
-                  >
-                    Buy Now
+                    <svg
+                      className={`h-5 w-5 ${
+                        isWishlisted ? "fill-[#8EAF20]" : "fill-none"
+                      }`}
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -565,6 +649,13 @@ const Product = () => {
               </div>
             </div>
           </div>
+        )}
+
+        {product && (
+          <ProductReviews
+            product={product}
+            selectedVariantId={activeVariant?._id}
+          />
         )}
       </main>
 

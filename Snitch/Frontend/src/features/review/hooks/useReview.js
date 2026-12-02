@@ -79,11 +79,14 @@ export function useReview() {
       dispatch(setReviewError(null));
       const data = await toggleHelpfulVote(reviewId);
 
-      if (user?._id) {
+      const currentUser = user?.user || user;
+      const userId = currentUser?._id || currentUser?.id;
+
+      if (userId) {
         dispatch(
           updateReviewHelpful({
             reviewId,
-            userId: user._id,
+            userId,
             voted: data.voted,
           }),
         );

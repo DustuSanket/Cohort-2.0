@@ -22,7 +22,9 @@ const addressSlice = createSlice({
       state.error = action.payload;
     },
     setAddresses: (state, action) => {
-      state.addresses = action.payload ?? [];
+      state.addresses = Array.isArray(action.payload)
+        ? action.payload.filter((a) => a && a._id)
+        : [];
       state.error = null;
 
       if (!state.selectedAddressId && state.addresses.length > 0) {

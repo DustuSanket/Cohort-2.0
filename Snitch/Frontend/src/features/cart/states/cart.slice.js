@@ -39,7 +39,9 @@ const cartSlice = createSlice({
         return;
       }
       state.cartId = cart._id ?? state.cartId;
-      state.items = Array.isArray(cart.items) ? cart.items.filter(Boolean) : [];
+      state.items = Array.isArray(cart.items)
+        ? cart.items.filter((i) => i && i._id && i.product)
+        : [];
       state.totalBasePrice = cart.totalBasePrice ?? 0;
       state.totalSavings = cart.totalSavings ?? 0;
       state.totalPrice = cart.totalPrice ?? 0;
