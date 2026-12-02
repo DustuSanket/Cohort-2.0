@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
-import { useCategory } from "../../category/hooks/useCategory.js";
-import StorefrontNavbar from "../components/StorefrontNavbar.jsx";
 import editorialImage from "../../../assets/snitch-editorial.jpg";
 import {
   extractProductList,
@@ -11,97 +9,35 @@ import {
   getCategoryLabel,
 } from "../utils/formatPrice.js";
 import { getOptimizedImageUrl } from "../utils/imageOptimization.js";
-import { extractCategoryList } from "../../category/utils/categoryHelpers.js";
-
-const PREFERRED_CATEGORY_ORDER = [
-  "topwear",
-  "bottomwear",
-  "outerwear",
-  "shirts & overshirts",
-  "shirts",
-  "t-shirts",
-  "trousers",
-  "denim",
-  "knitwear",
-  "hoodies & sweatshirts",
-  "footwear",
-  "accessories",
-];
 
 /**
- * Clothing Storefront Home page for Snitch.
- * Features an editorial hero banner, category strip, search/sort controls,
- * responsive 3:4 apparel product grid, and minimal footer—using flat dark
- * obsidian surfaces and zero gradients.
+ * Storefront Home page for Snitch.
+ * Compact editorial banner + Newest/Featured product grid filtered by navbar
+ * `?category=` and `?q=` search params.
  */
 const Home = () => {
   const { handleGetAllProducts } = useProduct();
-  const { handleGetAllCategories } = useCategory();
   const { products, loading, error } = useSelector((state) => state.product);
-  const { categories: backendCategories } = useSelector(
-    (state) => state.category,
-  );
-  const user = useSelector((state) => state.auth.user);
-  const currentUser = user?.user || user;
-  const isSeller = currentUser?.role === "Seller";
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const categoryFromUrl = searchParams.get("category");
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(
-    () => categoryFromUrl || "All",
-  );
+  const activeCategory = searchParams.get("category") || "";
+  const searchQuery = searchParams.get("q") || "";
   const [sortBy, setSortBy] = useState("newest");
-
-  const activeCategory = categoryFromUrl || selectedCategory;
-
-  const handleSelectCategory = (cat) => {
-    setSelectedCategory(cat);
-    if (cat === "All") {
-      setSearchParams({}, { replace: true });
-    } else {
-      setSearchParams({ category: cat }, { replace: true });
-    }
-  };
 
   useEffect(() => {
     handleGetAllProducts();
-    handleGetAllCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const productList = useMemo(() => extractProductList(products), [products]);
 
-  const categories = useMemo(() => {
-    const unique = new Set();
-    extractCategoryList(backendCategories).forEach((cat) => {
-      if (cat?.title) unique.add(cat.title);
-    });
-    productList.forEach((item) => {
-      const label = getCategoryLabel(item.category);
-      if (label && label !== "Uncategorized") unique.add(label);
-    });
-
-    const sorted = Array.from(unique).sort((a, b) => {
-      const idxA = PREFERRED_CATEGORY_ORDER.indexOf(a.toLowerCase());
-      const idxB = PREFERRED_CATEGORY_ORDER.indexOf(b.toLowerCase());
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return a.localeCompare(b);
-    });
-
-    return ["All", ...sorted];
-  }, [backendCategories, productList]);
-
   const filteredAndSortedProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const cat = activeCategory.trim().toLowerCase();
+
     const filtered = productList.filter((item) => {
       const matchesCategory =
-        activeCategory === "All" ||
-        getCategoryLabel(item.category).toLowerCase() ===
-          activeCategory.toLowerCase();
+        !cat || getCategoryLabel(item.category).toLowerCase() === cat;
       const matchesSearch =
         !q ||
         item.title?.toLowerCase().includes(q) ||
@@ -134,149 +70,64 @@ const Home = () => {
   const errorMessage =
     typeof error === "string"
       ? error
-      : error?.message || error?.error || null;
+      : error?.message || error?.error || error?.errors?.[0]?.msg || null;
 
-  const scrollToCatalog = () => {
-    const el = document.getElementById("catalog-section");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+  const clearFilters = () => {
+    setSearchParams({}, { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F3F3F5] flex flex-col selection:bg-[#8EAF20] selection:text-[#0B0B0C]">
-      <StorefrontNavbar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-      />
-
-      {/* Mobile Search Bar */}
-      <div className="md:hidden border-b border-[#222226] bg-[#0B0B0C] px-6 py-3">
-        <label htmlFor="mobile-storefront-search" className="sr-only">
-          Search clothing
-        </label>
-        <input
-          id="mobile-storefront-search"
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search tees, jackets, trousers, SKU..."
-          className="w-full rounded border border-[#222226] bg-[#121215] px-4 py-2.5 text-sm text-[#F3F3F5] placeholder:text-[#A0A0A8]/55 focus:border-[#8EAF20] focus:outline-none"
-        />
-      </div>
-
-      {/* Storefront Hero Banner (Flat, Zero Gradients) */}
+    <div className="flex-1 flex flex-col">
+      {/* Compact Storefront Banner (Flat, Zero Gradients) */}
       <section className="border-b border-[#222226] bg-[#121215]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 flex flex-col justify-center px-6 py-14 sm:px-10 sm:py-20 lg:px-16 lg:py-24 space-y-6">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8EAF20]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 md:grid-cols-12 items-center">
+          <div className="md:col-span-8 px-6 py-8 sm:px-10 sm:py-10 lg:px-12 space-y-3">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8EAF20]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#8EAF20]" />
-              <span>Season 04 // Now Live</span>
+              <span>Season 04</span>
             </div>
-
             <h1
-              className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.06] text-[#F3F3F5]"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F3F3F5]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Everyday Streetwear. Elevated Form.
+              Minimalist Streetwear. Curated Drops.
             </h1>
-
-            <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#A0A0A8]">
-              Discover heavyweight essentials, structured outerwear, and limited
-              apparel capsules crafted by independent designers on Snitch.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={scrollToCatalog}
-                className="rounded bg-[#8EAF20] hover:bg-[#A1C625] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
-              >
-                Shop New Drops
-              </button>
-              {isSeller && (
-                <Link
-                  to="/seller/dashboard"
-                  className="rounded border border-[#222226] bg-[#0B0B0C] hover:border-[#F3F3F5]/30 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F3F5] transition-colors"
-                >
-                  Seller Studio
-                </Link>
-              )}
-            </div>
           </div>
 
-          <div className="lg:col-span-5 relative min-h-[320px] sm:min-h-[400px] lg:min-h-full border-t lg:border-t-0 lg:border-l border-[#222226] bg-[#0B0B0C] overflow-hidden">
+          <div className="hidden md:block md:col-span-4 h-44 lg:h-48 border-l border-[#222226] overflow-hidden bg-[#0B0B0C]">
             <img
               src={editorialImage}
-              alt="Snitch Season 04 Lookbook"
-              className="h-full w-full object-cover object-center"
+              alt="Snitch Season 04"
+              className="h-full w-full object-cover object-top"
             />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded border border-[#222226] bg-[#0B0B0C]/90 px-4 py-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F3F3F5]">
-                Lookbook 04
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8EAF20]">
-                Free Express Shipping
-              </span>
-            </div>
           </div>
         </div>
       </section>
 
-      <main
-        id="catalog-section"
-        className="mx-auto w-full max-w-7xl flex-1 px-6 py-12 sm:px-10 sm:py-16 lg:px-16"
-      >
-        {/* Shop by Category Strip */}
-        <section className="mb-12 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A0A0A8]">
-              Shop by Category
-            </h2>
-            {activeCategory !== "All" && (
-              <button
-                type="button"
-                onClick={() => handleSelectCategory("All")}
-                className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8EAF20] hover:underline cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-
-          <div className="no-scrollbar flex items-center gap-3 overflow-x-auto pb-1">
-            {categories.map((cat) => {
-              const active =
-                activeCategory.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => handleSelectCategory(cat)}
-                  className={`shrink-0 rounded border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                    active
-                      ? "border-[#8EAF20] bg-[#8EAF20] text-[#0B0B0C]"
-                      : "border-[#222226] bg-[#121215] text-[#F3F3F5] hover:border-[#8EAF20]/50"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 sm:px-10 lg:px-12">
         {/* Catalog Toolbar */}
-        <section className="mb-8 flex flex-col gap-4 border-b border-[#222226] pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-baseline gap-3">
+        <section className="mb-8 flex flex-col gap-4 border-b border-[#222226] pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-3">
             <h2
-              className="text-2xl font-bold tracking-tight text-[#F3F3F5]"
+              className="text-xl sm:text-2xl font-bold tracking-tight text-[#F3F3F5]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              {activeCategory === "All" ? "All Products" : activeCategory}
+              {activeCategory || "Newest & Featured"}
             </h2>
             <span className="text-xs font-medium text-[#A0A0A8]">
               ({filteredAndSortedProducts.length}{" "}
               {filteredAndSortedProducts.length === 1 ? "style" : "styles"})
             </span>
+
+            {(activeCategory || searchQuery) && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8EAF20] hover:underline cursor-pointer"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -292,7 +143,7 @@ const Home = () => {
               onChange={(e) => setSortBy(e.target.value)}
               className="rounded border border-[#222226] bg-[#121215] px-3.5 py-2 text-xs font-medium text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none cursor-pointer"
             >
-              <option value="newest">Featured / Newest</option>
+              <option value="newest">Newest / Featured</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="discount">Biggest Discount</option>
@@ -304,7 +155,7 @@ const Home = () => {
         {errorMessage && (
           <div
             role="alert"
-            className="mb-10 rounded border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+            className="mb-8 rounded border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
           >
             {errorMessage}
           </div>
@@ -312,7 +163,7 @@ const Home = () => {
 
         {/* Product Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
@@ -332,18 +183,10 @@ const Home = () => {
             <p className="text-base font-medium text-[#F3F3F5]">
               No matching garments found
             </p>
-            <p className="text-sm text-[#A0A0A8] max-w-md mx-auto">
-              {searchQuery || activeCategory !== "All"
-                ? "Try clearing your search or choosing another clothing category."
-                : "Products listed by sellers will appear here."}
-            </p>
-            {(searchQuery || activeCategory !== "All") && (
+            {(searchQuery || activeCategory) && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  handleSelectCategory("All");
-                }}
+                onClick={clearFilters}
                 className="inline-flex rounded border border-[#222226] bg-[#18181C] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F3F3F5] hover:border-[#8EAF20] transition-colors cursor-pointer"
               >
                 Show All Products
@@ -351,7 +194,7 @@ const Home = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredAndSortedProducts.map((product) => {
               const primaryImage = product.images?.[0]?.url;
               const secondaryImage = product.images?.[1]?.url;
@@ -478,46 +321,6 @@ const Home = () => {
           </div>
         )}
       </main>
-
-      {/* Minimal Storefront Footer */}
-      <footer className="border-t border-[#222226] bg-[#121215]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-16">
-          <div className="space-y-1">
-            <p
-              className="text-sm font-bold tracking-[0.2em] uppercase text-[#F3F3F5]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Snitch
-            </p>
-            <p className="text-xs text-[#A0A0A8]">
-              Minimalist clothing &amp; independent designer drops.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 text-xs font-semibold uppercase tracking-[0.12em] text-[#A0A0A8]">
-            <Link to="/" className="hover:text-[#F3F3F5] transition-colors">
-              Storefront
-            </Link>
-            {isSeller && (
-              <Link
-                to="/seller/dashboard"
-                className="hover:text-[#F3F3F5] transition-colors"
-              >
-                Seller Studio
-              </Link>
-            )}
-            <Link to="/login" className="hover:text-[#F3F3F5] transition-colors">
-              Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="hover:text-[#F3F3F5] transition-colors"
-            >
-              Register
-            </Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

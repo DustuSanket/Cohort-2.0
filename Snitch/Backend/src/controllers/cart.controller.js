@@ -321,7 +321,7 @@ export async function updateCartItemQuantity(req, res) {
     }
 
     const cartItem = cart.items.id(itemId);
-    if (!cartitem) {
+    if (!cartItem) {
       return res.status(404).json({
         success: false,
         message: "Item not found in cart",

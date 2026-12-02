@@ -5,6 +5,8 @@ import Protected from "../features/auth/components/Protected.jsx";
 import GuestOnly from "../features/auth/components/GuestOnly.jsx";
 import Home from "../features/product/pages/Home.jsx";
 import Product from "../features/product/pages/Product.jsx";
+import AppLayout from "./AppLayout.jsx";
+import Cart from "../features/cart/pages/Cart.jsx";
 import SellerDashboard from "../features/product/pages/SellerDashboard.jsx";
 import SellerInventory from "../features/product/pages/SellerInventory.jsx";
 import CreateProduct from "../features/product/pages/CreateProduct.jsx";
@@ -18,12 +20,21 @@ import TransferCategoryProducts from "../features/category/pages/TransferCategor
 
 export const routes = createBrowserRouter([
   {
-    path: "/",
-    element: <Home />,
-  },
-  {
-    path: "/product/:slug",
-    element: <Product />,
+    element: <AppLayout />,
+    children: [
+      {
+        path: "/",
+        element: <Home />,
+      },
+      {
+        path: "/product/:slug",
+        element: <Product />,
+      },
+      {
+        path: "/cart",
+        element: <Cart />,
+      },
+    ],
   },
   {
     path: "/register",

@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
 import { useCart } from "../../cart/hooks/useCart.js";
-import StorefrontNavbar from "../components/StorefrontNavbar.jsx";
 import RichDescription from "../components/RichDescription.jsx";
 import {
   extractProductItem,
@@ -35,6 +34,19 @@ const Product = () => {
   const { selectedProduct, loading, error } = useSelector(
     (state) => state.product,
   );
+  const { loading: cartLoading, error: cartError } = useSelector(
+    (state) => state.cart,
+  );
+  const user = useSelector((state) => state.auth.user);
+  const currentUser = user?.user || user;
+
+  const [cartToast, setCartToast] = useState(null);
+
+  useEffect(() => {
+    if (!cartToast) return;
+    const timer = setTimeout(() => setCartToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [cartToast]);
 
   const [selectedImage, setSelectedImage] = useState({ slug, index: 0 });
   const [selectedVariantState, setSelectedVariantState] = useState({
@@ -198,15 +210,30 @@ const Product = () => {
     }
   };
 
-  const handleAddtoCartBtn = async () => {
-    await handleAddToCart(slug, activeVariant._id);
+  const handleAddAction = async (goToCart = false) => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    const targetVariantId = activeVariant?._id || product?._id;
+    if (!targetVariantId) return;
+    setCartToast(null);
+    const ok = await handleAddToCart(product.slug, targetVariantId, 1);
+    if (ok) {
+      if (goToCart) {
+        navigate("/cart");
+      } else {
+        setCartToast({
+          title: product.title,
+          variantText: `${activeVariant?.color?.name || "Standard"} • ${formatSizeText(activeVariant?.size)}`,
+        });
+      }
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F3F3F5] flex flex-col selection:bg-[#8EAF20] selection:text-[#0B0B0C]">
-      <StorefrontNavbar />
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-14">
+    <div className="flex-1 flex flex-col">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
         {/* Top Back + Breadcrumb Row */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <button
@@ -473,22 +500,36 @@ const Product = () => {
               )}
 
               {/* Add to Cart & Buy Now */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  disabled={isOutOfStock}
-                  onClick={handleAddtoCartBtn}
-                  className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
-                >
-                  {isOutOfStock ? "Unavailable" : "Add to Cart"}
-                </button>
-                <button
-                  type="button"
-                  disabled={isOutOfStock}
-                  className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
-                >
-                  Buy Now
-                </button>
+              <div className="space-y-3 pt-1">
+                {cartError && (
+                  <p className="text-xs text-red-300">
+                    {typeof cartError === "string"
+                      ? cartError
+                      : cartError?.message || cartError?.error}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    disabled={isOutOfStock || cartLoading}
+                    onClick={() => handleAddAction(false)}
+                    className="w-full rounded border border-[#8EAF20] bg-[#121215] hover:bg-[#8EAF20]/10 disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20] transition-colors cursor-pointer"
+                  >
+                    {isOutOfStock
+                      ? "Unavailable"
+                      : cartLoading
+                        ? "Adding..."
+                        : "Add to Cart"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isOutOfStock || cartLoading}
+                    onClick={() => handleAddAction(true)}
+                    className="w-full rounded bg-[#8EAF20] hover:bg-[#A1C625] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
+                  >
+                    Buy Now
+                  </button>
+                </div>
               </div>
 
               {/* Custom Attributes */}
@@ -526,6 +567,49 @@ const Product = () => {
           </div>
         )}
       </main>
+
+      {/* Added to Cart Toast Popup */}
+      {cartToast && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 w-full max-w-sm rounded border border-[#8EAF20]/50 bg-[#121215] p-4 shadow-2xl"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#8EAF20]" />
+              <div className="space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8EAF20]">
+                  Added to Cart
+                </p>
+                <p className="text-sm font-medium text-[#F3F3F5] line-clamp-1">
+                  {cartToast.title}
+                </p>
+                <p className="text-xs text-[#A0A0A8]">
+                  {cartToast.variantText}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCartToast(null)}
+              aria-label="Dismiss notification"
+              className="text-sm text-[#A0A0A8] hover:text-[#F3F3F5] cursor-pointer"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div className="mt-3 flex justify-end border-t border-[#222226] pt-2.5">
+            <Link
+              to="/cart"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8EAF20] hover:underline"
+            >
+              View Cart &rarr;
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -54,6 +54,20 @@ if (!process.env.CASHFREE_SECRET_KEY) {
   );
 }
 
+if (!process.env.RAZORPAY_KEY_ID) {
+  throw new Error("RAZORPAY_KEY_ID is not defined in environment variables");
+}
+
+if (!process.env.RAZORPAY_SECRET) {
+  throw new Error("RAZORPAY_SECRET is not defined in environment variables");
+}
+
+if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
+  throw new Error(
+    "RAZORPAY_WEBHOOK_SECRET is not defined in environment variables",
+  );
+}
+
 export const config = {
   PORT: process.env.PORT,
   MONGO_URI: process.env.MONGO_URI,
@@ -64,10 +78,14 @@ export const config = {
   REDIS_PORT: process.env.REDIS_PORT,
   REDIS_HOST: process.env.REDIS_HOST,
   REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+  CASHFREE_ENV: process.env.CASHFREE_ENV,
   CASHFREE_URL:
-    process.env.CASHFREE_ENV === "production"
+    process.env.CASHFREE_ENV === "PRODUCTION"
       ? "https://api.cashfree.com/pg"
       : "https://sandbox.cashfree.com/pg",
   CASHFREE_APP_ID: process.env.CASHFREE_APP_ID,
   CASHFREE_SECRET_KEY: process.env.CASHFREE_SECRET_KEY,
+  RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
+  RAZORPAY_SECRET: process.env.RAZORPAY_SECRET,
+  RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
 };

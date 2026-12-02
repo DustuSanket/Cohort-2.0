@@ -5,6 +5,7 @@ import {
   setError,
   setAuthChecked,
 } from "../states/auth.slice.js";
+import { clearCart } from "../../cart/states/cart.slice.js";
 import { useDispatch } from "react-redux";
 
 export const useAuth = () => {
@@ -54,6 +55,7 @@ export const useAuth = () => {
       dispatch(setLoading(true));
       await logout();
       dispatch(setUser(null));
+      dispatch(clearCart());
       return true;
     } catch (error) {
       dispatch(setError(error?.response?.data || { message: error.message }));
