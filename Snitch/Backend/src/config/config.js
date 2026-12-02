@@ -68,6 +68,10 @@ if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
   );
 }
 
+if (!process.env.CLIENT_URL) {
+  throw new Error("CLIENT_URL is not defined in environment variables");
+}
+
 export const config = {
   PORT: process.env.PORT,
   MONGO_URI: process.env.MONGO_URI,
@@ -88,4 +92,6 @@ export const config = {
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_SECRET: process.env.RAZORPAY_SECRET,
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
+
+  CLIENT_URL: process.env.CLIENT_URL,
 };

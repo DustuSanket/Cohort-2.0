@@ -19,14 +19,16 @@ import paymentRouter from "./routes/payment.route.js";
 const app = express();
 
 app.use(morgan("dev"));
+
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: config.CLIENT_URL || "http://localhost:5173",
     credentials: true,
-    methods: ["GET", "POST", "DELETE", "UPDATE", "PATCH"],
+    methods: ["GET", "POST", "DELETE", "PATCH"],
   }),
 );
 app.use(passport.initialize());

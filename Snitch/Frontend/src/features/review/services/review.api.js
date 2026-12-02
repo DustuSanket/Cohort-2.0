@@ -5,13 +5,17 @@ const reviewApi = axios.create({
   withCredentials: true,
 });
 
-export async function getProductReviews(productId) {
-  const response = await reviewApi.get(`/product/${productId}`);
+export async function getProductReviews(productId, params = {}) {
+  const response = await reviewApi.get(`/product/${productId}`, { params });
   return response.data;
 }
 
 export async function createOrUpdateReview(productId, formData) {
-  const response = await reviewApi.post(`/product/${productId}`, formData);
+  const response = await reviewApi.post(`/product/${productId}`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return response.data;
 }
 

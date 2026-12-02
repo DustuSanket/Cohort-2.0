@@ -10,13 +10,13 @@ export async function verifyRazorpayPayment(payload) {
   return response.data;
 }
 
-export async function verifyCashfreePayment(payload) {
-  const response = await paymentApi.post(`/verify/cashfree`, payload);
+export async function verifyCashfreePayment(cfOrderId) {
+  const response = await paymentApi.post(`/verify/cashfree`, cfOrderId);
   return response.data;
 }
 
-export async function retryOrderPayment(orderId, payload) {
-  const response = await paymentApi.post(`/retry/${orderId}`, payload);
+export async function retryOrderPayment(orderId, provider) {
+  const response = await paymentApi.post(`/retry/${orderId}`, provider);
   return response.data;
 }
 

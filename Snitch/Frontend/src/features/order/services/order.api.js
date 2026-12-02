@@ -5,28 +5,33 @@ const orderApi = axios.create({
   withCredentials: true,
 });
 
-export async function getUserOrders() {
-  const response = orderApi.get("/");
+export async function checkoutOrder(payload) {
+  const response = await orderApi.post("/checkout", payload);
+  return response.data;
+}
+
+export async function getUserOrders(params = {}) {
+  const response = await orderApi.get("/", { params });
   return response.data;
 }
 
 export async function getOrderDetails(orderId) {
-  const response = orderApi.get(`/${orderId}`);
+  const response = await orderApi.get(`/${orderId}`);
   return response.data;
 }
 
-export async function cancelOrder(orderId, payload) {
-  const response = orderApi.patch(`/${orderId}/cancel`, payload);
+export async function cancelOrder(orderId, reason) {
+  const response = await orderApi.patch(`/${orderId}/cancel`, { reason });
   return response.data;
 }
 
 export async function getSellerOrders() {
-  const response = orderApi.get(`/seller/list`);
+  const response = await orderApi.get("/seller/list");
   return response.data;
 }
 
 export async function updateOrderItemStatus(orderId, itemId, payload) {
-  const response = orderApi.patch(
+  const response = await orderApi.patch(
     `/seller/${orderId}/items/${itemId}/status`,
     payload,
   );
