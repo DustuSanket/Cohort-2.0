@@ -48,6 +48,32 @@ const ProductPreview = () => {
   );
 
   const variants = useMemo(() => product?.variants || [], [product]);
+
+  const { sortedVariants, colorImageMap } = useMemo(() => {
+    const colorOrder = [];
+    const imgMap = new Map();
+    const sizeRank = ["FREE", "XS", "S", "M", "L", "XL", "XXL"];
+
+    variants.forEach((v) => {
+      const key = `${(v.color?.name || "Standard").toLowerCase()}::${(v.color?.hex || "#000000").toLowerCase()}`;
+      if (!colorOrder.includes(key)) colorOrder.push(key);
+      if (!imgMap.has(key) && v.images?.[0]?.url) {
+        imgMap.set(key, v.images[0].url);
+      }
+    });
+
+    const sorted = [...variants].sort((a, b) => {
+      const keyA = `${(a.color?.name || "Standard").toLowerCase()}::${(a.color?.hex || "#000000").toLowerCase()}`;
+      const keyB = `${(b.color?.name || "Standard").toLowerCase()}::${(b.color?.hex || "#000000").toLowerCase()}`;
+      const colorDiff = colorOrder.indexOf(keyA) - colorOrder.indexOf(keyB);
+      if (colorDiff !== 0) return colorDiff;
+      const rankA = sizeRank.indexOf((a.size?.label || "FREE").toUpperCase());
+      const rankB = sizeRank.indexOf((b.size?.label || "FREE").toUpperCase());
+      return (rankA === -1 ? 99 : rankA) - (rankB === -1 ? 99 : rankB);
+    });
+
+    return { sortedVariants: sorted, colorImageMap: imgMap };
+  }, [variants]);
   const errorMessage = extractExactError(error);
 
   const totalInStock = product?.stock?.inStock ?? 0;
@@ -255,8 +281,12 @@ const ProductPreview = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#222226] text-sm">
-                      {variants.map((v) => {
-                        const vThumb = v.images?.[0]?.url || product.images?.[0]?.url;
+                      {sortedVariants.map((v) => {
+                        const colorKey = `${(v.color?.name || "Standard").toLowerCase()}::${(v.color?.hex || "#000000").toLowerCase()}`;
+                        const vThumb =
+                          v.images?.[0]?.url ||
+                          colorImageMap.get(colorKey) ||
+                          product.images?.[0]?.url;
                         const vCurr = v.price?.currency || currency;
                         const attrs = Object.entries(v.customAttributes || {});
                         return (
@@ -345,7 +375,7 @@ const ProductPreview = () => {
 
                 {/* Mobile Variant Cards */}
                 <div className="md:hidden divide-y divide-[#222226]">
-                  {variants.map((v) => {
+                  {sortedVariants.map((v) => {
                     const vCurr = v.price?.currency || currency;
                     return (
                       <div key={v._id || v.sku} className="p-5 space-y-2.5">

@@ -97,10 +97,11 @@ const VariantForm = ({
       JSON.stringify(formData.customAttributes || {}),
     );
 
+    const existingImages = images
+      .filter((img) => !img.isNew)
+      .map((img) => ({ url: img.url, fileId: img.fileId }));
+
     if (isEdit) {
-      const existingImages = images
-        .filter((img) => !img.isNew)
-        .map((img) => ({ url: img.url, fileId: img.fileId }));
       payload.append("existingImages", JSON.stringify(existingImages));
 
       const imageOrder = images.map((img) =>
@@ -109,6 +110,8 @@ const VariantForm = ({
           : { type: "existing", fileId: img.fileId },
       );
       payload.append("imageOrder", JSON.stringify(imageOrder));
+    } else if (existingImages.length > 0) {
+      payload.append("existingImages", JSON.stringify(existingImages));
     }
 
     images.forEach((img) => {
@@ -225,6 +228,18 @@ const VariantForm = ({
                         colorName: clr.name,
                         colorHex: clr.hex,
                       }));
+                      if (!isEdit && clr.images?.length > 0) {
+                        setImages((prev) => {
+                          const hasNewUploads = prev.some((img) => img.isNew);
+                          if (hasNewUploads) return prev;
+                          return clr.images.map((img, i) => ({
+                            id: img.fileId || img.url || `clr-${i}`,
+                            url: img.url,
+                            fileId: img.fileId,
+                            isNew: false,
+                          }));
+                        });
+                      }
                     }}
                     className={`inline-flex items-center gap-2 rounded border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       selected
@@ -307,17 +322,34 @@ const VariantForm = ({
               id="variant-size-label"
               name="sizeLabel"
               type="text"
-              list="size-presets"
               value={formData.sizeLabel}
               onChange={handleChange}
               placeholder="FREE, S, M, L..."
               className="w-full rounded border border-[#222226] bg-[#0B0B0C] px-4 py-3 text-sm uppercase text-[#F3F3F5] focus:border-[#8EAF20] focus:outline-none"
             />
-            <datalist id="size-presets">
-              {SIZE_PRESETS.map((sz) => (
-                <option key={sz} value={sz} />
-              ))}
-            </datalist>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {SIZE_PRESETS.map((sz) => {
+                const active =
+                  (formData.sizeLabel || "").trim().toUpperCase() === sz;
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => {
+                      setLocalError(null);
+                      setFormData((prev) => ({ ...prev, sizeLabel: sz }));
+                    }}
+                    className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                      active
+                        ? "border-[#8EAF20] bg-[#8EAF20]/15 text-[#8EAF20]"
+                        : "border-[#222226] bg-[#0B0B0C] text-[#A0A0A8] hover:border-[#8EAF20]/40 hover:text-[#F3F3F5]"
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -614,7 +646,23 @@ const SellerEditProductVariants = () => {
     [selectedProduct],
   );
 
-  const variants = useMemo(() => product?.variants || [], [product]);
+  const variants = useMemo(() => {
+    const raw = product?.variants || [];
+    const colorOrder = [];
+    raw.forEach((v) => {
+      const key = `${(v.color?.name || "Standard").toLowerCase()}::${(v.color?.hex || "#000000").toLowerCase()}`;
+      if (!colorOrder.includes(key)) colorOrder.push(key);
+    });
+    return [...raw].sort((a, b) => {
+      const keyA = `${(a.color?.name || "Standard").toLowerCase()}::${(a.color?.hex || "#000000").toLowerCase()}`;
+      const keyB = `${(b.color?.name || "Standard").toLowerCase()}::${(b.color?.hex || "#000000").toLowerCase()}`;
+      const colorDiff = colorOrder.indexOf(keyA) - colorOrder.indexOf(keyB);
+      if (colorDiff !== 0) return colorDiff;
+      const rankA = SIZE_PRESETS.indexOf((a.size?.label || "FREE").toUpperCase());
+      const rankB = SIZE_PRESETS.indexOf((b.size?.label || "FREE").toUpperCase());
+      return (rankA === -1 ? 99 : rankA) - (rankB === -1 ? 99 : rankB);
+    });
+  }, [product]);
   const hasMultipleVariants = variants.length > 1;
 
   const existingColors = useMemo(() => {
@@ -624,7 +672,13 @@ const SellerEditProductVariants = () => {
       const hex = v.color?.hex || "#000000";
       const key = `${name.toLowerCase()}::${hex.toLowerCase()}`;
       if (!map.has(key)) {
-        map.set(key, { name, hex });
+        map.set(key, { name, hex, images: v.images || [] });
+      } else if (
+        map.get(key).images.length === 0 &&
+        Array.isArray(v.images) &&
+        v.images.length > 0
+      ) {
+        map.get(key).images = v.images;
       }
     });
     return Array.from(map.values());

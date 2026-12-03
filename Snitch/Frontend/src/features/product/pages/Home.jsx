@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct.js";
 import { useWishlist } from "../../wishlist/hooks/useWishlist.js";
-import editorialImage from "../../../assets/snitch-editorial.jpg";
+import banner1 from "../../../assets/snitch-banner-1.jpg";
+import banner2 from "../../../assets/snitch-banner-2.jpg";
+import banner3 from "../../../assets/snitch-banner-3.jpg";
 import {
   extractProductList,
   formatPrice,
@@ -11,9 +13,36 @@ import {
 } from "../utils/formatPrice.js";
 import { getOptimizedImageUrl } from "../utils/imageOptimization.js";
 
+const BANNER_SLIDES = [
+  {
+    id: "season-04",
+    eyebrow: "Season 04",
+    title: "Minimalist Streetwear. Curated Drops.",
+    image: banner1,
+    ctaLabel: "Shop Newest",
+    category: "",
+  },
+  {
+    id: "utility-capsule",
+    eyebrow: "Utility Capsule",
+    title: "Structured Outerwear. Everyday Form.",
+    image: banner2,
+    ctaLabel: "Explore Collection",
+    category: "",
+  },
+  {
+    id: "essentials-carry",
+    eyebrow: "Essentials & Carry",
+    title: "Monochrome Staples. Built to Layer.",
+    image: banner3,
+    ctaLabel: "Shop Accessories",
+    category: "Accessories",
+  },
+];
+
 /**
  * Storefront Home page for Snitch.
- * Compact editorial banner + Newest/Featured product grid filtered by navbar
+ * Editorial banner carousel + Newest/Featured product grid filtered by navbar
  * `?category=` and `?q=` search params.
  */
 const Home = () => {
@@ -31,6 +60,26 @@ const Home = () => {
   const activeCategory = searchParams.get("category") || "";
   const searchQuery = searchParams.get("q") || "";
   const [sortBy, setSortBy] = useState("newest");
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isBannerPaused, setIsBannerPaused] = useState(false);
+
+  useEffect(() => {
+    if (isBannerPaused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % BANNER_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isBannerPaused]);
+
+  const goPrevSlide = () => {
+    setActiveSlide((prev) =>
+      prev === 0 ? BANNER_SLIDES.length - 1 : prev - 1,
+    );
+  };
+
+  const goNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % BANNER_SLIDES.length);
+  };
 
   useEffect(() => {
     handleGetAllProducts();
@@ -86,33 +135,106 @@ const Home = () => {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Compact Storefront Banner (Flat, Zero Gradients) */}
-      <section className="border-b border-[#222226] bg-[#121215]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 md:grid-cols-12 items-center">
-          <div className="md:col-span-8 px-6 py-8 sm:px-10 sm:py-10 lg:px-12 space-y-3">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8EAF20]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#8EAF20]" />
-              <span>Season 04</span>
-            </div>
-            <h1
-              className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F3F3F5]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Minimalist Streetwear. Curated Drops.
-            </h1>
+      {/* Editorial Banner Carousel (Flat, Zero Gradients) */}
+      <section
+        className="relative border-b border-[#222226] bg-[#0B0B0C] overflow-hidden"
+        onMouseEnter={() => setIsBannerPaused(true)}
+        onMouseLeave={() => setIsBannerPaused(false)}
+      >
+        <div className="relative mx-auto max-w-7xl h-[240px] sm:h-[320px] lg:h-[400px] overflow-hidden border-x border-[#222226]">
+          <div
+            className="flex h-full transition-transform duration-500 ease-out"
+            style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+          >
+            {BANNER_SLIDES.map((slide) => (
+              <div
+                key={slide.id}
+                className="relative h-full w-full shrink-0 bg-[#121215]"
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="h-full w-full object-cover object-center"
+                />
+                <div className="absolute inset-0 flex items-end sm:items-center px-6 pb-10 sm:px-14 sm:pb-0">
+                  <div className="max-w-lg rounded border border-[#222226] bg-[#0B0B0C]/85 backdrop-blur-sm p-5 sm:p-7 space-y-3">
+                    <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8EAF20]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#8EAF20]" />
+                      <span>{slide.eyebrow}</span>
+                    </div>
+                    <h1
+                      className="text-xl sm:text-3xl font-bold tracking-tight text-[#F3F3F5]"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      {slide.title}
+                    </h1>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (slide.category) {
+                          setSearchParams({ category: slide.category });
+                        } else {
+                          clearFilters();
+                        }
+                        document
+                          .getElementById("catalog-section")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="inline-flex items-center rounded border border-[#8EAF20] bg-[#8EAF20] hover:bg-[#A1C625] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-colors cursor-pointer"
+                    >
+                      {slide.ctaLabel}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="hidden md:block md:col-span-4 h-44 lg:h-48 border-l border-[#222226] overflow-hidden bg-[#0B0B0C]">
-            <img
-              src={editorialImage}
-              alt="Snitch Season 04"
-              className="h-full w-full object-cover object-top"
-            />
+          {/* Left / Right Controls */}
+          <button
+            type="button"
+            onClick={goPrevSlide}
+            aria-label="Previous banner"
+            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded border border-[#222226] bg-[#0B0B0C]/80 text-[#F3F3F5] hover:border-[#8EAF20] hover:text-[#8EAF20] transition-colors cursor-pointer"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={goNextSlide}
+            aria-label="Next banner"
+            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded border border-[#222226] bg-[#0B0B0C]/80 text-[#F3F3F5] hover:border-[#8EAF20] hover:text-[#8EAF20] transition-colors cursor-pointer"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          {/* Slide Indicators */}
+          <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-2">
+            {BANNER_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => setActiveSlide(idx)}
+                className={`h-1 transition-all cursor-pointer ${
+                  activeSlide === idx
+                    ? "w-7 bg-[#8EAF20]"
+                    : "w-3 bg-[#F3F3F5]/35 hover:bg-[#F3F3F5]/70"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 sm:px-10 lg:px-12">
+      <main
+        id="catalog-section"
+        className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 sm:px-10 lg:px-12"
+      >
         {/* Catalog Toolbar */}
         <section className="mb-8 flex flex-col gap-4 border-b border-[#222226] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-baseline gap-3">
