@@ -4,7 +4,7 @@ import Razorpay from "razorpay";
 import { config } from "../config/config.js";
 
 const cashfree = new Cashfree(
-  config.CASHFREE_ENV === "PRODUCTION"
+  config.NODE_ENV === "PRODUCTION"
     ? CFEnvironment.PRODUCTION
     : CFEnvironment.SANDBOX,
   config.CASHFREE_APP_ID,

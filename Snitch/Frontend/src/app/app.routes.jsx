@@ -30,6 +30,7 @@ import OrderConfirmation from "../features/order/pages/OrderConfirmation.jsx";
 import YourOrders from "../features/order/pages/YourOrders.jsx";
 import OrderDetails from "../features/order/pages/OrderDetails.jsx";
 import SellerPayments from "../features/payment/pages/SellerPayments.jsx";
+import ProfilePage from "../features/profile/pages/ProfilePage.jsx";
 
 export const routes = createBrowserRouter([
   {
@@ -62,6 +63,14 @@ export const routes = createBrowserRouter([
       {
         path: "/orders/:orderId",
         element: <OrderDetails />,
+      },
+      {
+        path: "/profile",
+        element: (
+          <Protected role={null}>
+            <ProfilePage />
+          </Protected>
+        ),
       },
     ],
   },

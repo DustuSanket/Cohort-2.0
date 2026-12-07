@@ -70,7 +70,7 @@ app.use("/api/reviews", reviewRouter);
 
 // ------------HEALTH CHECK ROUTE------------
 
-app.get("/health", (_req, res) => {
+app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 

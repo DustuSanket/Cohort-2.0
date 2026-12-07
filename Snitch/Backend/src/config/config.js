@@ -40,8 +40,8 @@ if (!process.env.REDIS_PASSWORD) {
   throw new Error("REDIS_PASSWORD is not defined in environment variables");
 }
 
-if (!process.env.CASHFREE_ENV) {
-  throw new Error("CASHFREE_ENV is not defined in environment variables");
+if (!process.env.NODE_ENV) {
+  throw new Error("NODE_ENV is not defined in environment variables");
 }
 
 if (!process.env.CASHFREE_APP_ID) {
@@ -73,22 +73,29 @@ if (!process.env.CLIENT_URL) {
 }
 
 export const config = {
+  NODE_ENV: process.env.NODE_ENV.toUpperCase(),
+
   PORT: process.env.PORT,
   MONGO_URI: process.env.MONGO_URI,
   JWT_SECRET: process.env.JWT_SECRET,
+
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+
   IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
+
   REDIS_PORT: process.env.REDIS_PORT,
   REDIS_HOST: process.env.REDIS_HOST,
   REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+
   CASHFREE_ENV: process.env.CASHFREE_ENV,
   CASHFREE_URL:
-    process.env.CASHFREE_ENV === "PRODUCTION"
+    process.env.NODE_ENV.toUpperCase() === "PRODUCTION"
       ? "https://api.cashfree.com/pg"
       : "https://sandbox.cashfree.com/pg",
   CASHFREE_APP_ID: process.env.CASHFREE_APP_ID,
   CASHFREE_SECRET_KEY: process.env.CASHFREE_SECRET_KEY,
+
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_SECRET: process.env.RAZORPAY_SECRET,
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,

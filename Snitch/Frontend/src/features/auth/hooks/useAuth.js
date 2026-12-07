@@ -1,4 +1,11 @@
-import { register, login, logout, getMe } from "../services/auth.api.js";
+import {
+  register,
+  login,
+  logout,
+  getMe,
+  updateProfile,
+  setOrUpdatePassword,
+} from "../services/auth.api.js";
 import {
   setUser,
   setLoading,
@@ -10,10 +17,11 @@ import { clearWishlist } from "../../wishlist/states/wishlist.slice.js";
 import { clearAddresses } from "../../address/states/address.slice.js";
 import { clearOrders } from "../../order/states/order.slice.js";
 import { clearReviews } from "../../review/states/review.slice.js";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
 
   const handleRegister = async (
     name,
@@ -89,5 +97,53 @@ export const useAuth = () => {
     }
   };
 
-  return { handleRegister, handleLogin, handleLogout, handleGetMe };
+  const handleUpdateProfile = async (name, contact) => {
+    try {
+      dispatch(setError(null));
+      dispatch(setLoading(true));
+      const response = await updateProfile(name, contact);
+      const userData = response.data?.user || response.data;
+      dispatch(setUser(userData));
+      return userData;
+    } catch (error) {
+      dispatch(setError(error?.response?.data || { message: error.message }));
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  const handleSetOrUpdatePassword = async (
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  ) => {
+    try {
+      dispatch(setError(null));
+      dispatch(setLoading(true));
+      const response = await setOrUpdatePassword(
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      );
+      if (user) {
+        dispatch(setUser({ ...user, hasPassword: true }));
+      }
+      return response.data;
+    } catch (error) {
+      dispatch(setError(error?.response?.data || { message: error.message }));
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  return {
+    handleRegister,
+    handleLogin,
+    handleLogout,
+    handleGetMe,
+    handleUpdateProfile,
+    handleSetOrUpdatePassword,
+  };
 };

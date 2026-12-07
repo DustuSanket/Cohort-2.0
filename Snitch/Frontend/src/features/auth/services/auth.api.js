@@ -39,3 +39,24 @@ export async function getMe() {
   const response = await authApi.get("/me");
   return response;
 }
+
+export async function updateProfile(name = "", contact = "") {
+  const response = await authApi.patch("/profile", {
+    name,
+    contact,
+  });
+  return response;
+}
+
+export async function setOrUpdatePassword(
+  currentPassword = "",
+  newPassword,
+  confirmPassword = "",
+) {
+  const response = await authApi.patch("/password", {
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  });
+  return response;
+}

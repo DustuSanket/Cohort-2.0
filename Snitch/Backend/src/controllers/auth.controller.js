@@ -4,7 +4,7 @@ import { config } from "./../config/config.js";
 import redis from "../config/cache.js";
 
 async function sendTokenResponse(user, res, message) {
-  // Issue a seven-day JWT and return the authenticated user as a cookie-backed response.
+  const isProd = config.NODE_ENV === "PRODUCTION";
   const token = jwt.sign(
     {
       id: user._id,
@@ -14,7 +14,12 @@ async function sendTokenResponse(user, res, message) {
     { expiresIn: "7d" },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
 
   res.status(200).json({
     message,
@@ -25,6 +30,10 @@ async function sendTokenResponse(user, res, message) {
       email: user.email,
       contact: user.contact,
       role: user.role,
+      googleId: user.googleId || null,
+      hasPassword: Boolean(user.password),
+      isGoogleLinked: Boolean(user.googleId),
+      createdAt: user.createdAt,
     },
   });
 }
@@ -77,16 +86,25 @@ export async function login(req, res) {
   try {
     const user = await userModel
       .findOne({
-        $or: [{ email: identifier }, { contact: identifier }],
+        $or: [{ email: identifier.toLowerCase() }, { contact: identifier }],
       })
       .select("+password");
 
     if (!user) {
-      return res.status(400).json({
+      return res.status(401).json({
         message: "User doesn't exists with this credentials",
         success: false,
       });
     }
+
+    if (!user.password) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "This account uses Google Sign-In. Please sign in with Google.",
+      });
+    }
+
     const isValidPassword = user.password
       ? await user.comparePassword(password)
       : false;
@@ -112,11 +130,14 @@ export async function login(req, res) {
  * @access Public
  */
 export async function googleCallback(req, res) {
+  const isProd = config.NODE_ENV === "PRODUCTION";
   try {
     const { id, displayName, emails } = req.user;
-    const email = emails[0].value;
+    const email = emails[0].value.toLowerCase();
 
-    let user = await userModel.findOne({ email });
+    let user = await userModel.findOne({
+      $or: [{ googleId: id }, { email: email }],
+    });
 
     if (!user) {
       user = await userModel.create({
@@ -124,6 +145,9 @@ export async function googleCallback(req, res) {
         email,
         googleId: id,
       });
+    } else if (!user.googleId) {
+      user.googleId = id;
+      await user.save();
     }
 
     const token = jwt.sign(
@@ -134,12 +158,17 @@ export async function googleCallback(req, res) {
       config.JWT_SECRET,
       { expiresIn: "7d" },
     );
-    res.cookie("token", token);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-    return res.redirect("http://localhost:5173/");
+    return res.redirect(`${config.CLIENT_URL}/`);
   } catch (error) {
     console.error(error);
-    return res.redirect("http://localhost:5173/login?success=false");
+    return res.redirect(`${config.CLIENT_URL}/login?success=false`);
   }
 }
 
@@ -172,17 +201,23 @@ export async function logout(req, res) {
  */
 export async function getMe(req, res) {
   try {
-    if (!req.user) {
+    const user = await userModel.findById(req.user._id).select("+password");
+    if (!user) {
       return res.status(401).json({
         message: "Unauthorized: User not found",
         success: false,
       });
     }
 
+    const userData = user.toObject();
+    userData.hasPassword = Boolean(user.password);
+    userData.isGoogleLinked = Boolean(user.googleId);
+    delete userData.password;
+
     return res.status(200).json({
       message: "User found successfully",
       success: true,
-      user: req.user,
+      user: userData,
     });
   } catch (err) {
     console.error("GetMe Error:", err);
@@ -192,3 +227,123 @@ export async function getMe(req, res) {
     });
   }
 }
+
+/**
+ * @desc    Controller description
+ * @route   PATCH /api/auth/profile
+ * @access  Private
+ */
+export const updateProfile = async (req, res) => {
+  try {
+    const { name, contact } = req.body;
+    const user = await userModel.findById(req.user._id).select("+password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (name !== undefined && name.trim()) {
+      user.name = name.trim();
+    }
+
+    if (contact !== undefined) {
+      const cleanedContact = contact.trim();
+      if (!cleanedContact && !user.googleId) {
+        return res.status(400).json({
+          success: false,
+          message: "Contact number is required for non-Google accounts",
+        });
+      }
+      user.contact = cleanedContact || undefined;
+    }
+
+    await user.save();
+
+    const userData = user.toObject();
+    userData.hasPassword = Boolean(user.password);
+    userData.isGoogleLinked = Boolean(user.googleId);
+    delete userData.password;
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user: userData,
+    });
+  } catch (err) {
+    console.error("Update Profile Error:", err);
+    if (err.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: "This contact number is already linked to another account",
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
+    });
+  }
+};
+
+/**
+ * @desc    Controller description
+ * @route   PATCH /api/auth/password
+ * @access  Private
+ */
+export const setOrChangePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be at least 6 characters long",
+      });
+    }
+
+    const user = await userModel.findById(req.user._id).select("+password");
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+
+    const alreadyHasPassword = Boolean(user.password);
+
+    if (alreadyHasPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({
+          success: false,
+          message: "Current password is required",
+        });
+      }
+
+      const isMatch = await user.comparePassword(currentPassword);
+      if (!isMatch) {
+        return res.status(400).json({
+          success: false,
+          message: "Current password is incorrect",
+        });
+      }
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: alreadyHasPassword
+        ? "Password changed successfully"
+        : "Password set successfully! You can now log in with email/contact and password as well.",
+      hasPassword: true,
+    });
+  } catch (err) {
+    console.error("Set/Change Password Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update password",
+    });
+  }
+};

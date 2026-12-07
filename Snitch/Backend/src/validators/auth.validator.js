@@ -45,3 +45,44 @@ export const loginValidator = [
 
   validateResult,
 ];
+
+export const updateProfileValidator = [
+  body("name")
+    .optional()
+    .isString()
+    .withMessage("Invalid name")
+    .trim()
+    .isLength({ min: 3 })
+    .withMessage("Name must be at least 3 characters long"),
+
+  body("contact")
+    .optional({ checkFalsy: true })
+    .matches(/^\d{10}$/)
+    .withMessage("Contact must be a 10-digit number"),
+
+  validateResult,
+];
+
+export const passwordValidator = [
+  body("currentPassword")
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage("Invalid current password"),
+
+  body("newPassword")
+    .notEmpty()
+    .withMessage("New password can't be empty")
+    .isLength({ min: 6 })
+    .withMessage("New password must be at least 6 characters long"),
+
+  body("confirmPassword")
+    .optional()
+    .custom((value, { req }) => {
+      if (value !== req.body.newPassword) {
+        throw new Error("Passwords do not match");
+      }
+      return true;
+    }),
+
+  validateResult,
+];

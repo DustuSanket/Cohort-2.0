@@ -2,6 +2,8 @@ import { Router } from "express";
 import {
   registerValidator,
   loginValidator,
+  updateProfileValidator,
+  passwordValidator,
 } from "../validators/auth.validator.js";
 import {
   register,
@@ -9,6 +11,8 @@ import {
   googleCallback,
   logout,
   getMe,
+  updateProfile,
+  setOrChangePassword,
 } from "../controllers/auth.controller.js";
 import passport from "passport";
 import { identifyUser } from "../middlewares/auth.middleware.js";
@@ -66,5 +70,29 @@ authRouter.get("/logout", identifyUser, logout);
  * @access Private
  */
 authRouter.get("/me", identifyUser, getMe);
+
+/**
+ * @route   PATCH /api/auth/profile
+ * @desc    Description of the route
+ * @access  Private
+ */
+authRouter.patch(
+  "/profile",
+  identifyUser,
+  updateProfileValidator,
+  updateProfile,
+);
+
+/**
+ * @route   PATCH /api/auth/password
+ * @desc    Description of the route
+ * @access  Private
+ */
+authRouter.patch(
+  "/password",
+  identifyUser,
+  passwordValidator,
+  setOrChangePassword,
+);
 
 export default authRouter;
