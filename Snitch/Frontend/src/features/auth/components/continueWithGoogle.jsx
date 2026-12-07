@@ -4,9 +4,10 @@
  * 4px radius, and the unaltered 4-color Google "G" mark.
  */
 const ContinueWithGoogle = () => {
+  const BACKEND_URL = import.meta.env.VITE_API_URL || "";
   return (
     <a
-      href="/api/auth/google"
+      href={`${BACKEND_URL}/api/auth/google`}
       className="flex h-11 w-full items-center justify-center gap-3 rounded-[4px] border border-[#8E918F] bg-[#131314] px-3 text-[14px] font-medium leading-5 tracking-[0.25px] text-[#E3E3E3] transition-colors hover:bg-[#1F2022] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8EAF20]"
       style={{ fontFamily: "'Roboto', system-ui, -apple-system, sans-serif" }}
     >

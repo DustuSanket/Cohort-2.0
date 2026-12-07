@@ -44,7 +44,7 @@ passport.use(
     {
       clientID: config.GOOGLE_CLIENT_ID,
       clientSecret: config.GOOGLE_CLIENT_SECRET,
-      callbackURL: `${clientUrl}/api/auth/google/callback`,
+      callbackURL: `/api/auth/google/callback`,
       proxy: true,
     },
     (_, __, profile, done) => {

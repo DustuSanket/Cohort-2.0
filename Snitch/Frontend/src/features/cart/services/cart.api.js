@@ -1,7 +1,7 @@
 import axios from "axios";
-
+const BACKEND_URL = import.meta.env.VITE_API_URL || "";
 const cartApi = axios.create({
-  baseURL: "/api/cart",
+  baseURL: `${BACKEND_URL}/api/cart`,
   withCredentials: true,
 });
 

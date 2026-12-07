@@ -1,7 +1,8 @@
 import axios from "axios";
+const BACKEND_URL = import.meta.env.VITE_API_URL || "";
 
 const addressApi = axios.create({
-  baseURL: "/api/addresses",
+  baseURL: `${BACKEND_URL}/api/addresses`,
   withCredentials: true,
 });
 
