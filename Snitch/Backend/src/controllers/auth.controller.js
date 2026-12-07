@@ -7,6 +7,15 @@ import redis from "../config/cache.js";
  * Create an authentication token, set it as an HTTP-only cookie, and return a
  * safe subset of the user profile.
  */
+const getCookieOptions = () => {
+  const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION";
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+    path: "/",
+  };
+};
 async function sendTokenResponse(user, res, message) {
   const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION";
   const token = jwt.sign(
@@ -19,9 +28,7 @@ async function sendTokenResponse(user, res, message) {
   );
 
   res.cookie("token", token, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "none" : "lax",
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -164,9 +171,7 @@ export async function googleCallback(req, res) {
       { expiresIn: "7d" },
     );
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: isProd ? "none" : "lax",
+      ...getCookieOptions(),
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -185,8 +190,10 @@ export async function googleCallback(req, res) {
 export async function logout(req, res) {
   try {
     const token = req.cookies.token;
-    await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24 * 7);
-    res.clearCookie("token");
+    if (token) {
+      await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24 * 7);
+    }
+    res.clearCookie("token", getCookieOptions());
     return res.status(200).json({
       message: "Logged out successfully",
     });
