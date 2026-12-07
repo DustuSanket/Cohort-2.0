@@ -8,7 +8,7 @@ import redis from "../config/cache.js";
  * safe subset of the user profile.
  */
 async function sendTokenResponse(user, res, message) {
-  const isProd = config.NODE_ENV === "PRODUCTION";
+  const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION;
   const token = jwt.sign(
     {
       id: user._id,
@@ -134,7 +134,7 @@ export async function login(req, res) {
  * @access Public
  */
 export async function googleCallback(req, res) {
-  const isProd = config.NODE_ENV === "PRODUCTION";
+  const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION";
   const frontendUrl = isProd ? config.CLIENT_URL : "http://localhost:5173";
   try {
     const { id, displayName, emails } = req.user;
