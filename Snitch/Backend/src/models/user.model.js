@@ -19,8 +19,6 @@ const userSchema = new mongoose.Schema(
       required: function () {
         return !this.googleId;
       },
-      sparse: true,
-      unique: true,
       trim: true,
     },
     password: {
@@ -42,6 +40,16 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+userSchema.index(
+  { contact: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      contact: { $type: "string", $gt: "" },
+    },
+  },
+);
+
 userSchema.pre("save", async function () {
   if (!this.isModified("password") || !this.password) return;
 
@@ -53,6 +61,6 @@ userSchema.methods.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-const userModel = new mongoose.model("user", userSchema);
+const userModel = mongoose.model("user", userSchema);
 
 export default userModel;
