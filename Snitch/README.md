@@ -2,6 +2,8 @@
 
 Snitch is a full-stack e-commerce application with separate buyer and seller experiences. Buyers can browse products, manage a cart and wishlist, place and track orders, and review purchases. Sellers can manage their catalog, variants, inventory, categories, and order fulfillment.
 
+This project lives in the `Snitch/` subdirectory of the larger `Cohort 2.0` Git workspace. Commands in this README are run from the `Snitch/` project directory unless stated otherwise.
+
 ## Features
 
 - Buyer and seller accounts, including email/contact sign-in and Google OAuth
@@ -16,26 +18,29 @@ Snitch is a full-stack e-commerce application with separate buyer and seller exp
 - **Frontend:** React, Vite, Redux Toolkit, React Router, Tailwind CSS
 - **Backend:** Node.js, Express 5, MongoDB with Mongoose
 - **Integrations:** Redis, Google OAuth, ImageKit, Razorpay, Cashfree
-- **Deployment:** Vercel configuration for the frontend and backend services
+- **Deployment:** Vercel frontend configuration with an API rewrite to the configured Render backend
 
-## Repository structure
+## Project structure
 
 ```text
-Backend/
-  server.js
-  src/
-    config/        # Database, Redis, and environment configuration
-    controllers/   # Request handlers
-    middlewares/   # Authentication, upload, and validation middleware
-    models/        # Mongoose models and schemas
-    routes/        # API route definitions
-    services/      # Payment and image-storage integrations
-    validators/    # Request validation rules
-Frontend/
-  src/
-    app/           # Application setup, routes, and Redux store
-    features/      # Feature pages, components, hooks, API clients, and state
-vercel.json        # Frontend/backend services and deployment rewrites
+Cohort 2.0/                  # Git workspace root
+└── Snitch/                  # This application
+    ├── Backend/
+    │   ├── server.js
+    │   └── src/
+    │       ├── config/      # Database, Redis, and environment configuration
+    │       ├── controllers/ # Request handlers
+    │       ├── dao/         # Data access helpers
+    │       ├── middlewares/ # Authentication, upload, and validation
+    │       ├── models/      # Mongoose models and schemas
+    │       ├── routes/      # API route definitions
+    │       ├── services/    # Payment and image-storage integrations
+    │       └── validators/  # Request validation rules
+    └── Frontend/
+        ├── src/
+        │   ├── app/         # Application setup, routes, and Redux store
+        │   └── features/    # Feature pages, components, hooks, API clients, and state
+        └── vercel.json      # Frontend Vercel rewrites
 ```
 
 ## Prerequisites
@@ -77,7 +82,7 @@ The backend listens on port `3000` by default. Set `PORT` in `Backend/.env` to u
 
 ### 3. Install dependencies and start the frontend
 
-Open a second terminal from the repository root:
+Open a second terminal in the `Snitch/` project directory:
 
 ```sh
 cd Frontend
@@ -106,11 +111,20 @@ Start with [`Backend/.env.example`](./Backend/.env.example). The backend current
 Additional settings:
 
 - `PORT` is optional and defaults to `3000`.
-- `CLIENT_URL` is required in production and is used for frontend redirects and cross-origin requests. Development uses `http://localhost:5173`.
+- `CLIENT_URL` is required in production and should be the frontend origin without a trailing slash. It is used for frontend redirects and cross-origin requests. Development uses `http://localhost:5173`.
 - `CASHFREE_ENV` is optional and defaults to `SANDBOX`.
 - The frontend optionally reads `VITE_CASHFREE_ENV` (`sandbox` by default) to select the Cashfree checkout environment. Set it in `Frontend/.env` when needed.
 
 Use test credentials and sandbox environments when developing payment flows. Keep real credentials private and configure production values through the deployment platform's environment settings.
+
+### Google OAuth callback
+
+Add the callback URL to the authorized redirect URIs in your Google OAuth client:
+
+- Local development: `http://localhost:5173/api/auth/google/callback`
+- Production: `${CLIENT_URL}/api/auth/google/callback`
+
+The local Vite server proxies this API path to the backend. In production, `CLIENT_URL` is the frontend origin, and the frontend deployment must route `/api/*` requests to the backend.
 
 ## Available scripts
 
@@ -118,7 +132,7 @@ Run these commands from the corresponding directory:
 
 | Directory | Command | Description |
 | --- | --- | --- |
-| `Backend` | `npm run dev` | Start the API server with Nodemon |
+| `Backend` | `npm run dev` | Start in watch mode via `npx nodemon` (Nodemon is not a local dependency) |
 | `Backend` | `npm start` | Start the API server |
 | `Frontend` | `npm run dev` | Start the Vite development server |
 | `Frontend` | `npm run build` | Create a production frontend build |
@@ -146,4 +160,6 @@ All API routes are under `/api`:
 
 ## Deployment
 
-The root [`vercel.json`](./vercel.json) defines separate Vercel services for the frontend and backend. It routes `/api/*` requests to the backend and other requests to the frontend. Configure the backend environment variables in Vercel, including `NODE_ENV=PRODUCTION` and `CLIENT_URL`, and register the production callback URLs with Google OAuth and payment providers.
+The only deployment configuration in this project is [`Frontend/vercel.json`](./Frontend/vercel.json). It configures the frontend deployment: `/api/*` requests are rewritten to `https://snitch-clothes.onrender.com/api/*`, and other paths fall back to the frontend application. There is no root-level Vercel configuration or backend deployment manifest in `Snitch/`; the backend must be deployed separately. If you deploy it at a different address, update the API rewrite in `Frontend/vercel.json`.
+
+Set the backend environment variables on the backend host, including `NODE_ENV=PRODUCTION` and `CLIENT_URL` set to the frontend origin. Register `${CLIENT_URL}/api/auth/google/callback` as the Google OAuth redirect URI, and configure payment-provider credentials and return URLs in their dashboards.
