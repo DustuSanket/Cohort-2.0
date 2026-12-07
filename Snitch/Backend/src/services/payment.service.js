@@ -3,8 +3,10 @@ import { Cashfree, CFEnvironment } from "cashfree-pg";
 import Razorpay from "razorpay";
 import { config } from "../config/config.js";
 
+const isProd = config.NODE_ENV === "PRODUCTION";
+
 const cashfree = new Cashfree(
-  config.NODE_ENV === "PRODUCTION"
+  config.CASHFREE_ENV?.toUpperCase() === "PRODUCTION"
     ? CFEnvironment.PRODUCTION
     : CFEnvironment.SANDBOX,
   config.CASHFREE_APP_ID,
@@ -15,6 +17,8 @@ const razorpay = new Razorpay({
   key_id: config.RAZORPAY_KEY_ID,
   key_secret: config.RAZORPAY_SECRET,
 });
+
+const frontendUrl = isProd ? config.CLIENT_URL : "http://localhost:5173";
 
 /**
  * Create a payment order with a supported gateway.
@@ -67,7 +71,7 @@ export const createOrder = async ({ order, user, provider }) => {
         customer_phone: order.shippingAddress.phone,
       },
       order_meta: {
-        return_url: `${config.CLIENT_URL}/checkout/verify?provider=cashfree&order_id=${cfOrderId}`,
+        return_url: `${frontendUrl}/checkout/verify?provider=cashfree&order_id=${cfOrderId}`,
       },
     });
 

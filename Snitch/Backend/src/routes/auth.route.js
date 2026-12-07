@@ -16,8 +16,10 @@ import {
 } from "../controllers/auth.controller.js";
 import passport from "passport";
 import { identifyUser } from "../middlewares/auth.middleware.js";
+import { config } from "../config/config.js";
 
 const authRouter = Router();
+const frontendUrl = config.CLIENT_URL || "http://localhost:5173";
 
 /**
  * @route   POST /api/auth/register
@@ -52,7 +54,7 @@ authRouter.get(
   "/google/callback",
   passport.authenticate("google", {
     session: false,
-    failureRedirect: "http://localhost:5173/login?success=false",
+    failureRedirect: `${frontendUrl}/login?success=false`,
   }),
   googleCallback,
 );

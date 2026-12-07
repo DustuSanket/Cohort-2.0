@@ -18,6 +18,7 @@ import paymentRouter from "./routes/payment.route.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(morgan("dev"));
 
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
@@ -39,6 +40,7 @@ passport.use(
       clientID: config.GOOGLE_CLIENT_ID,
       clientSecret: config.GOOGLE_CLIENT_SECRET,
       callbackURL: "/api/auth/google/callback",
+      proxy: true,
     },
     (_, __, profile, done) => {
       return done(null, profile);
@@ -47,30 +49,19 @@ passport.use(
 );
 
 // ROUTES:---
-
 app.use("/api/auth", authRouter);
-
 app.use("/api/products/variants", variantRouter);
-
 app.use("/api/products", productRouter);
-
 app.use("/api/category", categoryRouter);
-
 app.use("/api/cart", cartRouter);
-
 app.use("/api/wishlist", wishlistRouter);
-
 app.use("/api/addresses", addressRouter);
-
 app.use("/api/orders", orderRouter);
-
 app.use("/api/payments", paymentRouter);
-
 app.use("/api/reviews", reviewRouter);
 
 // ------------HEALTH CHECK ROUTE------------
-
-app.get("/health", (req, res) => {
+app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 

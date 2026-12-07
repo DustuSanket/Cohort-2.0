@@ -135,6 +135,7 @@ export async function login(req, res) {
  */
 export async function googleCallback(req, res) {
   const isProd = config.NODE_ENV === "PRODUCTION";
+  const frontendUrl = isProd ? config.CLIENT_URL : "http://localhost:5173";
   try {
     const { id, displayName, emails } = req.user;
     const email = emails[0].value.toLowerCase();
@@ -169,10 +170,10 @@ export async function googleCallback(req, res) {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    return res.redirect(`${config.CLIENT_URL}/`);
+    return res.redirect(`${frontendUrl}/`);
   } catch (error) {
     console.error(error);
-    return res.redirect(`${config.CLIENT_URL}/login?success=false`);
+    return res.redirect(`${frontendUrl}/login?success=false`);
   }
 }
 

@@ -105,7 +105,7 @@ export function usePayment() {
 
   const launchCashfreeCheckout = async (paymentSession) => {
     const cashfree = await load({
-      mode: import.meta.env.VITE_CASHFREE_MODE || "sandbox",
+      mode: import.meta.env.VITE_CASHFREE_ENV || "sandbox",
     });
 
     await cashfree.checkout({
