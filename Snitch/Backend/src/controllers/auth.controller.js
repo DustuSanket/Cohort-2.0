@@ -8,7 +8,7 @@ import redis from "../config/cache.js";
  * safe subset of the user profile.
  */
 async function sendTokenResponse(user, res, message) {
-  const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION;
+  const isProd = config.NODE_ENV?.toUpperCase() === "PRODUCTION";
   const token = jwt.sign(
     {
       id: user._id,
