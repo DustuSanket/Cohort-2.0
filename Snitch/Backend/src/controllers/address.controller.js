@@ -1,5 +1,10 @@
 import addressModel from "../models/address.model.js";
 
+/**
+ * @desc Fetch all saved addresses for the authenticated user.
+ * @route GET /api/addresses
+ * @access Private
+ */
 export async function getUserAddresses(req, res) {
   try {
     const addresses = await addressModel
@@ -20,6 +25,11 @@ export async function getUserAddresses(req, res) {
   }
 }
 
+/**
+ * @desc Add a saved address, making it the default when it is the user's first.
+ * @route POST /api/addresses
+ * @access Private
+ */
 export async function addAddress(req, res) {
   try {
     const existingCount = await addressModel.countDocuments({
@@ -48,6 +58,11 @@ export async function addAddress(req, res) {
   }
 }
 
+/**
+ * @desc Update the supplied fields on an address owned by the authenticated user.
+ * @route PATCH /api/addresses/:addressId
+ * @access Private
+ */
 export async function updateAddress(req, res) {
   const { addressId } = req.params;
 
@@ -101,6 +116,11 @@ export async function updateAddress(req, res) {
   }
 }
 
+/**
+ * @desc Mark an address owned by the authenticated user as the default address.
+ * @route PATCH /api/addresses/:addressId/default
+ * @access Private
+ */
 export async function setDefaultAddress(req, res) {
   const { addressId } = req.params;
 
@@ -134,6 +154,11 @@ export async function setDefaultAddress(req, res) {
   }
 }
 
+/**
+ * @desc Delete an owned address and select a replacement if the default was deleted.
+ * @route DELETE /api/addresses/:addressId
+ * @access Private
+ */
 export async function deleteAddress(req, res) {
   const { addressId } = req.params;
 

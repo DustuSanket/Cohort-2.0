@@ -16,7 +16,7 @@ const cartRouter = Router();
 
 /**
  * @route   POST /api/cart/add/:slug/:variantId
- * @desc    Creates a cart for user & adds item to cart
+ * @desc    Add a listed product variant to the authenticated user's cart.
  * @access  Private
  */
 cartRouter.post(
@@ -28,7 +28,7 @@ cartRouter.post(
 
 /**
  * @route   PATCH /api/cart/update/:itemId
- * @desc    updates the quantity of items available in cart
+ * @desc    Update a cart item's quantity, subject to current stock availability.
  * @access  Private
  */
 cartRouter.patch(
@@ -40,7 +40,7 @@ cartRouter.patch(
 
 /**
  * @route   DELETE /api/cart/remove/:itemId
- * @desc    Let's user remove a item from cart
+ * @desc    Remove an item from the authenticated user's cart.
  * @access  Private
  */
 cartRouter.delete(
@@ -52,7 +52,7 @@ cartRouter.delete(
 
 /**
  * @route   GET /api/cart/
- * @desc    Fetches The cart for user
+ * @desc    Fetch the authenticated user's cart.
  * @access  Private
  */
 cartRouter.get("/", identifyUser, getCart);

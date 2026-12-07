@@ -15,7 +15,7 @@ const categoryRouter = Router();
 
 /**
  * @route   POST /api/category/new
- * @desc    Seller can create new category
+ * @desc    Create a category for the authenticated seller.
  * @access  Private
  */
 categoryRouter.post(
@@ -27,7 +27,7 @@ categoryRouter.post(
 
 /**
  * @route   PATCH /api/category/transfer-products
- * @desc    Seller can transfer products of a category to another new or existing one
+ * @desc    Transfer the seller's products from one category to another.
  * @access  Private
  */
 categoryRouter.patch(
@@ -39,14 +39,14 @@ categoryRouter.patch(
 
 /**
  * @route   GET /api/category/my-categories
- * @desc    Seller can see the categories created by them
+ * @desc    Fetch categories created by the authenticated seller.
  * @access  Private
  */
 categoryRouter.get("/my-categories", identifySeller, getSellerCategories);
 
 /**
  * @route   GET /api/category/
- * @desc    Any user can see all categories
+ * @desc    Fetch all categories.
  * @access  Public
  */
 categoryRouter.get("/", getAllCategories);

@@ -2,6 +2,9 @@ import multer from "multer";
 
 const storage = multer.memoryStorage();
 
+/**
+ * Configure in-memory multipart uploads with a 5 MB per-file and 7-file limit.
+ */
 export const upload = multer({
   storage,
   limits: {

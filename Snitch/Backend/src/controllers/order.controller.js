@@ -7,8 +7,10 @@ import paymentModel from "../models/payment.model.js";
 import { createOrder as createGatewayOrder } from "../services/payment.service.js";
 
 /**
+ * @desc Create an order from selected items or the user's cart and start payment or place a COD order.
  * @route   POST /api/orders/checkout
  * @body    { addressId, paymentMethod: "razorpay" | "cashfree" | "cod", notes?, items?: [{ productId, variantId, quantity }] }
+ * @access  Private
  */
 export async function checkoutOrder(req, res) {
   const { addressId, paymentMethod, notes, items: directItems } = req.body;
@@ -244,7 +246,9 @@ export async function checkoutOrder(req, res) {
 }
 
 /**
+ * @desc Fetch the authenticated user's orders with pagination and an optional status filter.
  * @route   GET /api/orders
+ * @access  Private
  */
 export async function getUserOrders(req, res) {
   try {
@@ -291,7 +295,9 @@ export async function getUserOrders(req, res) {
 }
 
 /**
+ * @desc Fetch one order belonging to the authenticated user.
  * @route   GET /api/orders/:orderId
+ * @access  Private
  */
 export async function getOrderDetails(req, res) {
   const { orderId } = req.params;
@@ -323,7 +329,9 @@ export async function getOrderDetails(req, res) {
 }
 
 /**
+ * @desc Cancel an eligible order owned by the authenticated user and restore its stock.
  * @route   PATCH /api/orders/:orderId/cancel
+ * @access  Private
  */
 export async function cancelOrder(req, res) {
   const { orderId } = req.params;
@@ -399,7 +407,9 @@ export async function cancelOrder(req, res) {
 }
 
 /**
+ * @desc Fetch orders containing items assigned to the authenticated seller.
  * @route   GET /api/orders/seller/list
+ * @access  Private (Seller)
  */
 export async function getSellerOrders(req, res) {
   try {
@@ -433,7 +443,9 @@ export async function getSellerOrders(req, res) {
 }
 
 /**
+ * @desc Update fulfillment and tracking details for an item owned by the authenticated seller.
  * @route   PATCH /api/orders/seller/:orderId/items/:itemId/status
+ * @access  Private (Seller)
  */
 export async function updateOrderItemStatus(req, res) {
   const { orderId, itemId } = req.params;
@@ -520,7 +532,8 @@ export async function updateOrderItemStatus(req, res) {
 }
 
 /**
- * Releases reserved stock and auto-deletes expired awaiting_payment orders after 10 minutes
+ * Release reserved stock and remove unpaid orders whose payment reservation has expired.
+ * Invoked periodically by the server; this is not an HTTP endpoint.
  */
 export async function cleanupExpiredPendingOrders() {
   try {

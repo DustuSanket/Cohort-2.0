@@ -15,12 +15,22 @@ import {
 
 const reviewRouter = Router();
 
+/**
+ * @route   GET /api/reviews/product/:productId
+ * @desc    Fetch published reviews and rating totals for a product.
+ * @access  Public
+ */
 reviewRouter.get(
   "/product/:productId",
   productReviewsValidator,
   getProductReviews,
 );
 
+/**
+ * @route   POST /api/reviews/product/:productId
+ * @desc    Create or update the authenticated user's review for a product.
+ * @access  Private
+ */
 reviewRouter.post(
   "/product/:productId",
   identifyUser,
@@ -29,6 +39,11 @@ reviewRouter.post(
   createOrUpdateReview,
 );
 
+/**
+ * @route   PATCH /api/reviews/:reviewId/helpful
+ * @desc    Toggle the authenticated user's helpful vote on a review.
+ * @access  Private
+ */
 reviewRouter.patch(
   "/:reviewId/helpful",
   identifyUser,
@@ -36,6 +51,11 @@ reviewRouter.patch(
   toggleHelpfulVote,
 );
 
+/**
+ * @route   DELETE /api/reviews/:reviewId
+ * @desc    Delete a review owned by the authenticated user.
+ * @access  Private
+ */
 reviewRouter.delete(
   "/:reviewId",
   identifyUser,

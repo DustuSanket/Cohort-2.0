@@ -3,6 +3,10 @@ import jwt from "jsonwebtoken";
 import { config } from "./../config/config.js";
 import redis from "../config/cache.js";
 
+/**
+ * Create an authentication token, set it as an HTTP-only cookie, and return a
+ * safe subset of the user profile.
+ */
 async function sendTokenResponse(user, res, message) {
   const isProd = config.NODE_ENV === "PRODUCTION";
   const token = jwt.sign(
@@ -229,7 +233,7 @@ export async function getMe(req, res) {
 }
 
 /**
- * @desc    Controller description
+ * @desc    Update the authenticated user's name and/or contact number.
  * @route   PATCH /api/auth/profile
  * @access  Private
  */
@@ -288,7 +292,7 @@ export const updateProfile = async (req, res) => {
 };
 
 /**
- * @desc    Controller description
+ * @desc    Set a password for a Google account or change the current password.
  * @route   PATCH /api/auth/password
  * @access  Private
  */

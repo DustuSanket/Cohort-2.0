@@ -3,6 +3,10 @@ import wishlistModel from "../models/wishlist.model.js";
 import productModel from "../models/product.model.js";
 import cartModel from "../models/cart.model.js";
 
+/**
+ * Hydrate saved wishlist entries with current product and variant information.
+ * Creates and returns an empty wishlist when the user does not have one yet.
+ */
 async function buildHydratedWishlist(userId) {
   const result = await wishlistModel.aggregate([
     {
@@ -129,7 +133,9 @@ async function buildHydratedWishlist(userId) {
 }
 
 /**
+ * @desc Fetch the authenticated user's wishlist with current product details.
  * @route   GET /api/wishlist
+ * @access  Private
  */
 export async function getWishlist(req, res) {
   try {
@@ -150,8 +156,9 @@ export async function getWishlist(req, res) {
 }
 
 /**
+ * @desc Add a product/variant to the wishlist or remove it if already present.
  * @route   POST /api/wishlist/toggle/:productId
- * @desc    Adds product/variant if absent, removes it if already wishlisted
+ * @access  Private
  */
 export async function toggleWishlistItem(req, res) {
   const { productId } = req.params;
@@ -220,7 +227,9 @@ export async function toggleWishlistItem(req, res) {
 }
 
 /**
+ * @desc Remove an item from the authenticated user's wishlist.
  * @route   DELETE /api/wishlist/item/:itemId
+ * @access  Private
  */
 export async function removeWishlistItem(req, res) {
   const { itemId } = req.params;
@@ -256,7 +265,9 @@ export async function removeWishlistItem(req, res) {
 }
 
 /**
+ * @desc Move a wishlist item into the authenticated user's cart.
  * @route   POST /api/wishlist/item/:itemId/move-to-cart
+ * @access  Private
  */
 export async function moveWishlistItemToCart(req, res) {
   const { itemId } = req.params;

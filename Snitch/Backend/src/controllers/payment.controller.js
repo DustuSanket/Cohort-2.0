@@ -33,7 +33,10 @@ function sanitizeMethodDetails(details = {}) {
   return cleaned;
 }
 
-// Idempotent helper to finalize payment, convert reserved stock, and clear cart
+/**
+ * Persist a successful payment once, confirm the order, convert reserved stock,
+ * and clear the cart for a cart-based checkout.
+ */
 async function finalizeSuccessfulPayment({
   paymentDoc,
   gatewayPaymentId,
@@ -110,7 +113,9 @@ async function finalizeSuccessfulPayment({
 }
 
 /**
+ * @desc Verify a Razorpay payment callback and confirm the associated order.
  * @route   POST /api/payments/verify/razorpay
+ * @access  Private
  */
 export async function verifyRazorpayPayment(req, res) {
   const { razorpay_order_id } = req.body;
@@ -170,7 +175,9 @@ export async function verifyRazorpayPayment(req, res) {
 }
 
 /**
+ * @desc Verify a Cashfree payment and confirm the associated order when successful.
  * @route   POST /api/payments/verify/cashfree
+ * @access  Private
  */
 export async function verifyCashfreePayment(req, res) {
   const { orderId } = req.body;
@@ -234,8 +241,9 @@ export async function verifyCashfreePayment(req, res) {
 }
 
 /**
+ * @desc Create a payment session to retry an unpaid order or switch gateways.
  * @route   POST /api/payments/retry/:orderId
- * @desc    Switch gateway (Razorpay <-> Cashfree) or retry payment on an unpaid order
+ * @access  Private
  */
 export async function retryOrderPayment(req, res) {
   const { orderId } = req.params;
@@ -307,7 +315,9 @@ export async function retryOrderPayment(req, res) {
 }
 
 /**
+ * @desc Fetch payment attempts for an order owned by the authenticated user.
  * @route   GET /api/payments/order/:orderId
+ * @access  Private
  */
 export async function getPaymentHistoryByOrder(req, res) {
   const { orderId } = req.params;

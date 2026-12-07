@@ -3,6 +3,9 @@ import { config } from "./../config/config.js";
 import userModel from "./../models/user.model.js";
 import redis from "./../config/cache.js";
 
+/**
+ * Validate the authentication cookie and attach the matching user to the request.
+ */
 export const identifyUser = async (req, res, next) => {
   const token = req.cookies.token;
 
@@ -37,6 +40,9 @@ export const identifyUser = async (req, res, next) => {
   }
 };
 
+/**
+ * Validate the authentication cookie, require a seller role, and attach the user.
+ */
 export const identifySeller = async (req, res, next) => {
   const token = req.cookies.token;
 

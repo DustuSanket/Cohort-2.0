@@ -15,7 +15,7 @@ const variantRouter = Router();
 
 /**
  * @route   POST /api/products/variants/:slug
- * @desc    Add a new variant to a product
+ * @desc    Add a variant to a seller-owned product.
  * @access  Private (Seller)
  */
 variantRouter.post(
@@ -28,7 +28,7 @@ variantRouter.post(
 
 /**
  * @route   PATCH /api/products/variants/:slug/:variantId
- * @desc    Update an existing variant on a product
+ * @desc    Update a variant on a seller-owned product.
  * @access  Private (Seller)
  */
 variantRouter.patch(
@@ -41,7 +41,7 @@ variantRouter.patch(
 
 /**
  * @route   DELETE /api/products/variants/:slug/:variantId
- * @desc    Delete a variant from a product
+ * @desc    Delete a variant from a seller-owned product.
  * @access  Private (Seller)
  */
 variantRouter.delete("/:slug/:variantId", identifySeller, removeProductVariant);

@@ -1,10 +1,6 @@
 import { useSelector } from "react-redux";
 import { Navigate } from "react-router";
 
-/**
- * Prevents authenticated users from visiting guest-only pages (/login, /register).
- * Redirects Buyers to `/` and Sellers to `/seller/dashboard`.
- */
 const GuestOnly = ({ children }) => {
   const user = useSelector((state) => state.auth.user);
   const authChecked = useSelector((state) => state.auth.authChecked);

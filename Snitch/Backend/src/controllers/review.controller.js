@@ -5,7 +5,9 @@ import orderModel from "../models/order.model.js";
 import { uploadFile, deleteFile } from "../services/storage.service.js";
 
 /**
+ * @desc Fetch published reviews for a product with sorting, filtering, and rating totals.
  * @route   GET /api/reviews/product/:productId
+ * @access  Public
  */
 export async function getProductReviews(req, res) {
   const { productId } = req.params;
@@ -99,7 +101,9 @@ export async function getProductReviews(req, res) {
 }
 
 /**
+ * @desc Create or update the authenticated user's review for a product.
  * @route   POST /api/reviews/product/:productId
+ * @access  Private
  */
 export async function createOrUpdateReview(req, res) {
   const { productId } = req.params;
@@ -196,7 +200,9 @@ export async function createOrUpdateReview(req, res) {
 }
 
 /**
+ * @desc Add or remove the authenticated user's helpful vote on a review.
  * @route   PATCH /api/reviews/:reviewId/helpful
+ * @access  Private
  */
 export async function toggleHelpfulVote(req, res) {
   const { reviewId } = req.params;
@@ -241,7 +247,9 @@ export async function toggleHelpfulVote(req, res) {
 }
 
 /**
+ * @desc Delete a review owned by the authenticated user and its uploaded images.
  * @route   DELETE /api/reviews/:reviewId
+ * @access  Private
  */
 export async function deleteReview(req, res) {
   const { reviewId } = req.params;

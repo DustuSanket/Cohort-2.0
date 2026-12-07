@@ -1,5 +1,9 @@
 import { validationResult } from "express-validator";
 
+/**
+ * Return the first validation message and all formatted errors, or continue
+ * to the next middleware when the request is valid.
+ */
 export function validateResult(req, res, next) {
   const errors = validationResult(req);
 

@@ -20,8 +20,8 @@ const productRouter = Router();
 
 /**
  * @route   POST /api/products/new
- * @desc    Seller can create a new product
- * @access  Private
+ * @desc    Create a product with its initial variant and uploaded images.
+ * @access  Private (Seller)
  */
 productRouter.post(
   "/new",
@@ -52,16 +52,16 @@ productRouter.patch(
 productRouter.delete("/remove/:slug", identifySeller, removeProduct);
 
 /**
- * @route   GET /api/products/
- * @desc    Any user can see all the products
+ * @route   GET /api/products
+ * @desc    Fetch all publicly listed products.
  * @access  Public
  */
 productRouter.get("/", getAllProducts);
 
 /**
  * @route   GET /api/products/inventory
- * @desc    Seller can see their Product inventory
- * @access  Private
+ * @desc    Fetch inventory belonging to the authenticated seller.
+ * @access  Private (Seller)
  */
 productRouter.get("/inventory", identifySeller, getSellerInventory);
 
@@ -74,7 +74,7 @@ productRouter.get("/inventory/:slug", identifySeller, getSellerProductDetails);
 
 /**
  * @route   GET /api/products/:slug
- * @desc    Any user can view the details of the listed products
+ * @desc    Fetch details for one publicly listed product.
  * @access  Public
  */
 productRouter.get("/:slug", getProductDetails);

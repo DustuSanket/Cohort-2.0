@@ -20,23 +20,23 @@ import { identifyUser } from "../middlewares/auth.middleware.js";
 const authRouter = Router();
 
 /**
- * @route POST /api/auth/register
+ * @route   POST /api/auth/register
  * @desc Register a buyer or seller and return an authenticated session.
- * @access Public
+ * @access  Public
  */
 authRouter.post("/register", registerValidator, register);
 
 /**
- * @route POST /api/auth/login
+ * @route   POST /api/auth/login
  * @desc Authenticate a user with email/contact and password.
- * @access Public
+ * @access  Public
  */
 authRouter.post("/login", loginValidator, login);
 
 /**
- * @route GET /api/auth/google
+ * @route   GET /api/auth/google
  * @desc Start Google OAuth authentication with profile and email scopes.
- * @access Public
+ * @access  Public
  */
 authRouter.get(
   "/google",
@@ -44,9 +44,9 @@ authRouter.get(
 );
 
 /**
- * @route GET /api/auth/google/callback
+ * @route   GET /api/auth/google/callback
  * @desc Complete Google OAuth and redirect to the frontend.
- * @access Public
+ * @access  Public
  */
 authRouter.get(
   "/google/callback",
@@ -58,22 +58,22 @@ authRouter.get(
 );
 
 /**
- * @route GET /api/auth/logout
+ * @route   GET /api/auth/logout
  * @desc Revoke the current authentication token and clear the cookie.
- * @access Private
+ * @access  Private
  */
 authRouter.get("/logout", identifyUser, logout);
 
 /**
- * @route GET /api/auth/me
+ * @route   GET /api/auth/me
  * @desc Return the currently authenticated user.
- * @access Private
+ * @access  Private
  */
 authRouter.get("/me", identifyUser, getMe);
 
 /**
  * @route   PATCH /api/auth/profile
- * @desc    Description of the route
+ * @desc    Update the authenticated user's profile details.
  * @access  Private
  */
 authRouter.patch(
@@ -85,7 +85,7 @@ authRouter.patch(
 
 /**
  * @route   PATCH /api/auth/password
- * @desc    Description of the route
+ * @desc    Set or change the authenticated user's password.
  * @access  Private
  */
 authRouter.patch(

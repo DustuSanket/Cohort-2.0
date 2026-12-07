@@ -5,10 +5,6 @@ import Navbar from "../features/shared/Navbar.jsx";
 import { useCart } from "../features/cart/hooks/useCart.js";
 import { useWishlist } from "../features/wishlist/hooks/useWishlist.js";
 
-/**
- * Storefront layout wrapper using React Router <Outlet />.
- * Keeps Navbar persistent across storefront & customer pages (excluded from Seller Studio).
- */
 const AppLayout = () => {
   const user = useSelector((state) => state.auth.user);
   const currentUser = user?.user || user;

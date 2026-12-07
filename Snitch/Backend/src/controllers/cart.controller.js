@@ -2,6 +2,10 @@ import productModel from "./../models/product.model.js";
 import cartModel from "../models/cart.model.js";
 import mongoose from "mongoose";
 
+/**
+ * Populate cart items with current product and variant data, prices, and totals.
+ * Creates and returns an empty cart when the user does not have one yet.
+ */
 async function buildHydratedCart(userId) {
   const result = await cartModel.aggregate([
     {
@@ -188,6 +192,11 @@ async function buildHydratedCart(userId) {
   };
 }
 
+/**
+ * @desc Add a listed product variant to the authenticated user's cart.
+ * @route POST /api/cart/add/:slug/:variantId
+ * @access Private
+ */
 export async function addToCart(req, res) {
   const { slug, variantId } = req.params;
   const quantity = Number(req.body.quantity) || 1;
@@ -287,6 +296,11 @@ export async function addToCart(req, res) {
   }
 }
 
+/**
+ * @desc Fetch the authenticated user's cart with current product and price data.
+ * @route GET /api/cart
+ * @access Private
+ */
 export async function getCart(req, res) {
   try {
     const cart = await buildHydratedCart(req.user._id);
@@ -304,6 +318,11 @@ export async function getCart(req, res) {
   }
 }
 
+/**
+ * @desc Change a cart item's quantity while checking current product availability.
+ * @route PATCH /api/cart/update/:itemId
+ * @access Private
+ */
 export async function updateCartItemQuantity(req, res) {
   const { itemId } = req.params;
   const { action, quantity } = req.body;
@@ -407,6 +426,11 @@ export async function updateCartItemQuantity(req, res) {
   }
 }
 
+/**
+ * @desc Remove an item from the authenticated user's cart.
+ * @route DELETE /api/cart/remove/:itemId
+ * @access Private
+ */
 export async function removeFromCart(req, res) {
   const { itemId } = req.params;
   try {

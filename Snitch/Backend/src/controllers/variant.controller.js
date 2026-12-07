@@ -15,7 +15,7 @@ function normalizeAttrs(attrs) {
 }
 
 /**
- * @desc Add a new variant to a seller-owned product after checking for duplicate combinations.
+ * @desc Add a variant to a seller-owned product after checking for duplicate combinations.
  * @route POST /api/products/variants/:slug
  * @access Private (Seller)
  */
@@ -169,7 +169,7 @@ export async function addProductVariants(req, res) {
 }
 
 /**
- * @desc Remove a variant from a seller-owned product.
+ * @desc Remove a variant from a seller-owned product, preserving shared images and at least one variant.
  * @route DELETE /api/products/variants/:slug/:variantId
  * @access Private (Seller)
  */
@@ -255,7 +255,7 @@ export async function removeProductVariant(req, res) {
 }
 
 /**
- * @desc Update variant attributes, pricing, stock, and images for a seller-owned product.
+ * @desc Update a seller-owned product variant's attributes, price, stock, and images.
  * @route PATCH /api/products/variants/:slug/:variantId
  * @access Private (Seller)
  */

@@ -16,15 +16,15 @@ const wishlistRouter = Router();
 wishlistRouter.use(identifyUser);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   GET /api/wishlist
+ * @desc    Fetch the authenticated user's wishlist.
  * @access  Private
  */
 wishlistRouter.get("/", getWishlist);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/wishlist/toggle/:productId
+ * @desc    Add a product/variant to the wishlist or remove it if already present.
  * @access  Private
  */
 wishlistRouter.post(
@@ -34,8 +34,8 @@ wishlistRouter.post(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   DELETE /api/wishlist/item/:itemId
+ * @desc    Remove an item from the authenticated user's wishlist.
  * @access  Private
  */
 wishlistRouter.delete(
@@ -45,8 +45,8 @@ wishlistRouter.delete(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/wishlist/item/:itemId/move-to-cart
+ * @desc    Move a wishlist item into the authenticated user's cart.
  * @access  Private
  */
 wishlistRouter.post(

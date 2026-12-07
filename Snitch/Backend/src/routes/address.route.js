@@ -16,22 +16,22 @@ import {
 const addressRouter = Router();
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   GET /api/addresses
+ * @desc    Fetch the authenticated user's saved addresses.
  * @access  Private
  */
 addressRouter.get("/", identifyUser, getUserAddresses);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/addresses
+ * @desc    Add a saved address for the authenticated user.
  * @access  Private
  */
 addressRouter.post("/", identifyUser, addAddressValidator, addAddress);
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   PATCH /api/addresses/:addressId
+ * @desc    Update an address owned by the authenticated user.
  * @access  Private
  */
 addressRouter.patch(
@@ -42,8 +42,8 @@ addressRouter.patch(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   PATCH /api/addresses/:addressId/default
+ * @desc    Set an owned address as the default address.
  * @access  Private
  */
 addressRouter.patch(
@@ -54,8 +54,8 @@ addressRouter.patch(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   DELETE /api/addresses/:addressId
+ * @desc    Delete an address owned by the authenticated user.
  * @access  Private
  */
 addressRouter.delete(

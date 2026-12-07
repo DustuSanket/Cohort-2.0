@@ -20,8 +20,8 @@ const paymentRouter = Router();
 // --- Authenticated Client Verification & Retry ---
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/payments/verify/razorpay
+ * @desc    Verify a Razorpay payment callback for the authenticated user.
  * @access  Private
  */
 paymentRouter.post(
@@ -32,8 +32,8 @@ paymentRouter.post(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/payments/verify/cashfree
+ * @desc    Verify a Cashfree payment for the authenticated user.
  * @access  Private
  */
 paymentRouter.post(
@@ -44,8 +44,8 @@ paymentRouter.post(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   POST /api/payments/retry/:orderId
+ * @desc    Create a payment session to retry payment for an unpaid order.
  * @access  Private
  */
 paymentRouter.post(
@@ -56,8 +56,8 @@ paymentRouter.post(
 );
 
 /**
- * @route   GET /api/route
- * @desc    Description of the route
+ * @route   GET /api/payments/order/:orderId
+ * @desc    Fetch payment attempts for an order owned by the authenticated user.
  * @access  Private
  */
 paymentRouter.get(
@@ -67,20 +67,9 @@ paymentRouter.get(
   getPaymentHistoryByOrder,
 );
 
-// --- Public Gateway Webhooks (Verified via Gateway HMAC Signature, NOT JWT) ---
-
-/**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
- */
+// Webhook handlers are currently disabled during local development.
 // paymentRouter.post("/webhook/razorpay", handleRazorpayWebhook);
 
-/**
- * @route   GET /api/route
- * @desc    Description of the route
- * @access  Private
- */
 // paymentRouter.post("/webhook/cashfree", handleCashfreeWebhook);
 
 export default paymentRouter;

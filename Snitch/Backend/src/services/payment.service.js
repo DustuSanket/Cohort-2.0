@@ -17,7 +17,9 @@ const razorpay = new Razorpay({
 });
 
 /**
- * Create a payment session/order on Razorpay or Cashfree
+ * Create a payment order with a supported gateway.
+ * @param {{ order: object, user: object, provider: string }} input
+ * @returns {Promise<object>} Gateway identifiers, persisted response data, and client payload.
  */
 export const createOrder = async ({ order, user, provider }) => {
   const amount = order.pricing.payableAmount;
@@ -92,7 +94,9 @@ export const createOrder = async ({ order, user, provider }) => {
 };
 
 /**
- * Verify payment via client callback (Razorpay HMAC or Cashfree PG API lookup)
+ * Verify a client payment callback using Razorpay's signature or Cashfree's API.
+ * @param {{ provider: string, payload: object }} input
+ * @returns {Promise<object>} Verification result and gateway response details.
  */
 export const verifyOrder = async ({ provider, payload }) => {
   if (provider === "razorpay") {
