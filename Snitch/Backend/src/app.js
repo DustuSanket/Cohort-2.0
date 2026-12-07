@@ -18,6 +18,11 @@ import paymentRouter from "./routes/payment.route.js";
 
 const app = express();
 
+const clientUrl = (config.CLIENT_URL || "http://localhost:5173").replace(
+  /\/$/,
+  "",
+);
+
 app.set("trust proxy", 1);
 app.use(morgan("dev"));
 
@@ -27,9 +32,9 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: config.CLIENT_URL || "http://localhost:5173",
+    origin: clientUrl,
     credentials: true,
-    methods: ["GET", "POST", "DELETE", "PATCH"],
+    methods: ["GET", "POST", "DELETE", "PATCH", "OPTIONS"],
   }),
 );
 app.use(passport.initialize());
@@ -39,7 +44,7 @@ passport.use(
     {
       clientID: config.GOOGLE_CLIENT_ID,
       clientSecret: config.GOOGLE_CLIENT_SECRET,
-      callbackURL: "/api/auth/google/callback",
+      callbackURL: `${clientUrl}/api/auth/google/callback`,
       proxy: true,
     },
     (_, __, profile, done) => {
