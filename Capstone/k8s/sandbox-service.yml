@@ -1,0 +1,14 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: sandbox-service
+  labels:
+    name: sandbox-service
+spec:
+  selector:
+    app: sandbox
+  type: ClusterIP
+  ports:
+    - name: main-sandbox
+      port: 80
+      targetPort: 3000
