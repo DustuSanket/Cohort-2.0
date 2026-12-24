@@ -15,8 +15,11 @@ app.get("/api/status/readyz", (req, res) => {
 });
 
 const proxies = {};
+const agentProxies = {};
 
-function getProxy(sandboxId, target) {
+function getProxy(sandboxId) {
+  const target = `http://sandbox-service-${sandboxId}`;
+
   if (!proxies[sandboxId]) {
     proxies[sandboxId] = createProxyMiddleware({
       target,
@@ -27,6 +30,19 @@ function getProxy(sandboxId, target) {
   return proxies[sandboxId];
 }
 
+function getAgentProxy(sandboxId) {
+  const target = `http://sandbox-service-${sandboxId}:3000`;
+
+  if (!agentProxies[sandboxId]) {
+    agentProxies[sandboxId] = createProxyMiddleware({
+      target,
+      changeOrigin: true,
+      ws: true,
+    });
+  }
+  return agentProxies[sandboxId];
+}
+
 app.use((req, res, next) => {
   const host = req.headers.host;
   if (!host) {
@@ -35,9 +51,11 @@ app.use((req, res, next) => {
 
   const sandboxId = host.split(".")[0];
 
-  const target = `http://sandbox-service-${sandboxId}`;
-
-  return getProxy(sandboxId, target)(req, res, next);
+  if (host.split(".")[1] === "agent") {
+    return getAgentProxy(sandboxId)(req, res, next);
+  } else if (host.split(".")[1] === "preview") {
+    return getProxy(sandboxId)(req, res, next);
+  }
 });
 
 export default app;
