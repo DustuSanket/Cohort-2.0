@@ -3,9 +3,9 @@ import { tool } from "langchain";
 import * as z from "zod";
 
 export const listFiles = tool(
-  async () => {
+  async ({}, config) => {
     const response = await axios.get(
-      `http://fafafafa.agent.localhost/list-files`,
+      `http://sandbox-service-${config.context.projectId}:3000/list-files`,
     );
 
     return JSON.stringify(response.data.files);
@@ -19,9 +19,10 @@ export const listFiles = tool(
 );
 
 export const readFiles = tool(
-  async ({ files: [] }) => {
+  async ({ files = [] }, config) => {
     const response = await axios.get(
-      "http://fafafafa.agent.localhost/read-file?files=" + files.join(","),
+      `http://sandbox-service-${config.context.projectId}:3000/read-file?files=` +
+        files.join(","),
     );
     return JSON.stringify(response.data);
   },
@@ -40,9 +41,9 @@ export const readFiles = tool(
 );
 
 export const updateFiles = tool(
-  async ({ files }) => {
+  async ({ files }, config) => {
     const response = await axios.patch(
-      "http://fafafafa.agent.localhost/update-file",
+      `http://sandbox-service-${config.context.projectId}:3000/update-file`,
       {
         updates: files,
       },

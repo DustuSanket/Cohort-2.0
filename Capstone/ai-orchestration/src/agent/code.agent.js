@@ -10,6 +10,7 @@ const model = new ChatGoogle({
 const agent = createAgent({
   model,
   tools: [listFiles, readFiles, updateFiles],
+  systemPrompt: ``,
 });
 
 export default agent;
