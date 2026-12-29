@@ -4,9 +4,15 @@ import * as z from "zod";
 
 export const listFiles = tool(
   async ({}, config) => {
+    const writer = config.writer;
+
+    writer(`Listing files in project: ${config.context.projectId}`);
+
     const response = await axios.get(
       `http://sandbox-service-${config.context.projectId}:3000/list-files`,
     );
+
+    writer(`Files listed successfully, files found ${response.data.files}`);
 
     return JSON.stringify(response.data.files);
   },
@@ -20,10 +26,16 @@ export const listFiles = tool(
 
 export const readFiles = tool(
   async ({ files = [] }, config) => {
+    const writer = config.writer;
+
+    writer(`Reading files: ${files.join(", ")}`);
+
     const response = await axios.get(
       `http://sandbox-service-${config.context.projectId}:3000/read-file?files=` +
         files.join(","),
     );
+
+    writer(`Files read successfully: ${files.join(", ")}`);
     return JSON.stringify(response.data);
   },
   {
@@ -42,11 +54,18 @@ export const readFiles = tool(
 
 export const updateFiles = tool(
   async ({ files }, config) => {
+    const writer = config.writer;
+    writer(`Updating files: ${files.map((f) => f.file).join(", ")}`);
+
     const response = await axios.patch(
       `http://sandbox-service-${config.context.projectId}:3000/update-file`,
       {
         updates: files,
       },
+    );
+
+    writer(
+      `Files updated successfully: ${files.map((f) => f.file).join(", ")}`,
     );
     return JSON.stringify(response.data.results);
   },
@@ -54,7 +73,7 @@ export const updateFiles = tool(
     name: "update-file",
     description:
       "Update the contents of specified files in the project directory. This is useful for modifying the code based on analysis or implementing new features that are relevant to the task at hand. This tool can also be used to create new files by specifying a new file path and content.",
-    schema: z.array({
+    schema: z.object({
       files: z
         .array(
           z.object({
